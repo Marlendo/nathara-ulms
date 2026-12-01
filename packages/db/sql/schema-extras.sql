@@ -3845,3 +3845,22 @@ CREATE TRIGGER cron_run_last_status_transition_guard
   BEFORE INSERT OR UPDATE OF last_status ON public.cron_run
   FOR EACH ROW EXECUTE FUNCTION calibra_cron_run_last_status_guard();
 -- END status transition guards
+
+-- SSO identity link (migration 0143): partial unique on user.supabase_sub,
+-- NULLs excluded. The push's approximate unique (if any) is replaced by the
+-- exact partial, mirroring the 0083 pattern above.
+ALTER TABLE public."user" DROP CONSTRAINT IF EXISTS user_supabase_sub_uidx;
+DROP INDEX IF EXISTS user_supabase_sub_uidx;
+CREATE UNIQUE INDEX IF NOT EXISTS user_supabase_sub_uidx
+  ON public."user" USING btree (supabase_sub) WHERE (supabase_sub IS NOT NULL);
+
+-- S-03 defense-in-depth (migration 0143): stop-tulis account.password tahap-1.
+-- TEMUAN PG18.7: `REVOKE UPDATE(password)` (pengecualian kolom) adalah NO-OP
+-- total di PG18 bila UPDATE level-tabel dipegang — diverifikasi langsung.
+-- Mekanisme pengganti yang TERBUKTI: cabut UPDATE level-tabel + GRANT UPDATE
+-- enumeratif semua kolom KECUALI password (fail-closed untuk kolom baru).
+-- Perlu ratifikasi SA.
+REVOKE UPDATE ON public.account FROM ulms_app;
+REVOKE UPDATE ON public.account FROM calibra_app;
+GRANT UPDATE (id, account_id, provider_id, user_id, access_token, refresh_token, id_token, access_token_expires_at, refresh_token_expires_at, scope, created_at, updated_at) ON public.account TO ulms_app;
+GRANT UPDATE (id, account_id, provider_id, user_id, access_token, refresh_token, id_token, access_token_expires_at, refresh_token_expires_at, scope, created_at, updated_at) ON public.account TO calibra_app;

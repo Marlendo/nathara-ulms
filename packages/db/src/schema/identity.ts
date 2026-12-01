@@ -18,24 +18,36 @@ import {
   integer,
 } from "drizzle-orm/pg-core";
 import { calendarDate } from "../calendar-date";
+import { sql } from "drizzle-orm";
 import type { ScopeEnforcementMode } from "@calibra-facil/shared";
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
-  image: text("image"),
-  role: text("role").default("user").notNull(),
-  banned: boolean("banned").default(false).notNull(),
-  banReason: text("ban_reason"),
-  banExpires: timestamp("ban_expires"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text("image"),
+    role: text("role").default("user").notNull(),
+    banned: boolean("banned").default(false).notNull(),
+    banReason: text("ban_reason"),
+    banExpires: timestamp("ban_expires"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+    // SSO-MIGRATION M-3: identitas SSO pusat (provisioning fase auth).
+    // Nullable tahap-1; taut unik bila terisi (S-07: ON CONFLICT + audit).
+    supabaseSub: text("supabase_sub"),
+  },
+  (table) => [
+    uniqueIndex("user_supabase_sub_uidx")
+      .on(table.supabaseSub)
+      .where(sql`supabase_sub IS NOT NULL`),
+  ],
+);
 
 export const session = pgTable(
   "session",
