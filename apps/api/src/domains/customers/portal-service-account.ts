@@ -35,6 +35,7 @@ import { getPortalBaseUrlForClientOrganization } from "../org";
 import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
 import { orgDb } from "../../lib/org-db";
 import { PortalServiceAccountError } from "../../lib/portal-service-account-error";
+import { log } from "../../lib/logger";
 
 const DEFAULT_INVITATION_EXPIRATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
@@ -162,9 +163,13 @@ async function sendPortalInvitationEmail(params: {
     params.organizationId,
     params.invitationId,
   );
-  console.warn(
-    `[sso-migration] portal invitation email skipped (SSO_CONTRACT_PENDING): org=${params.organizationId} invite=${params.invitationId} to=${params.recipientEmail} url=${invitationUrl}`,
-  );
+  log("warn", "sso.refused_no_contract", {
+    surface: "portal-service-account",
+    reason: "portal invitation email skipped until TODO-SSO-6",
+    organizationId: params.organizationId,
+    invitationId: params.invitationId,
+  });
+  void invitationUrl;
 }
 
 /**
@@ -178,7 +183,8 @@ export async function createClientOrganizationAsServiceOwner(params: {
   /** Stored with the organization (`metadata` column, JSON string). */
   metadata?: Record<string, unknown>;
 }) {
-  const serviceUser = await getPortalServiceUser();
+  // Validasi service account ada (membership owner ditulis enforce di bawah).
+  await getPortalServiceUser();
 
   // Slug unik: coba slug awal lalu suffix sampai 50x (pola yang sama dengan
   // provisioning lab lama, tanpa memanggil penyedia login).
@@ -187,12 +193,14 @@ export async function createClientOrganizationAsServiceOwner(params: {
   for (let attempt = 1; attempt <= 50; attempt += 1) {
     const candidate =
       attempt === 1 ? resolvedSlug : `${params.slug}-${attempt}`;
+    // oxlint-disable-next-line eslint(no-await-in-loop) -- slug unik dicek sekuensial, suffix berikut tergantung hasil cek ini.
     const existing = await db.query.organization.findFirst({
       where: eq(organization.slug, candidate),
     });
     if (existing) continue;
     resolvedSlug = candidate;
     organizationId = crypto.randomUUID();
+    // oxlint-disable-next-line eslint(no-await-in-loop) -- insert setelah cek unik lolos, satu kali per percobaan.
     await db.insert(organization).values({
       id: organizationId,
       name: params.name,
