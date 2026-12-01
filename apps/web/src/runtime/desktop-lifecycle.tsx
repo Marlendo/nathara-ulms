@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useRouter } from '@tanstack/react-router'
 
+import type { AppInfo } from '@calibra-facil/contracts'
 import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
 import { subscribeToDeepLinks } from '@/runtime/deep-link-navigation'
 import {
@@ -73,7 +74,7 @@ function useHistoryShortcuts(isDesktop: boolean) {
 
     void bridge
       .getAppInfo()
-      .then((info) => {
+      .then((info: AppInfo) => {
         if (cancelled) return
 
         dispose = installHistoryShortcuts({

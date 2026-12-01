@@ -89,7 +89,7 @@ export function DashboardLocalPartitionBlockedState({
           <CardDescription>{message}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Button onClick={() => navigate({ to: '/sign-in' })}>
+          <Button onClick={() => navigate({ to: '/login', search: { redirect: undefined } })}>
             Entrar novamente
           </Button>
         </CardContent>

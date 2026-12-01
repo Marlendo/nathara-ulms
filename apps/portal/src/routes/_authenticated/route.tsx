@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated")({
 
     if (startup.status === "signed-out") {
       throw redirect({
-        to: "/sign-in",
+        to: "/login",
         search: { redirect: sanitizePortalRedirect(location.href) },
       });
     }

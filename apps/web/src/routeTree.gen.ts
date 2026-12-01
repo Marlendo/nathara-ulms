@@ -9,15 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as MagicLinkRouteImport } from './routes/magic-link'
-import { Route as ClaimAccountRouteImport } from './routes/claim-account'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as OnboardingOrganizationRouteImport } from './routes/onboarding/organization'
 import { Route as DashboardReportsRouteImport } from './routes/dashboard/reports'
-import { Route as AcceptInvitationIdRouteImport } from './routes/accept-invitation/$id'
 import { Route as DashboardStandardsRouteRouteImport } from './routes/dashboard/standards/route'
 import { Route as DashboardSpcRouteRouteImport } from './routes/dashboard/spc/route'
 import { Route as DashboardSettingsRouteRouteImport } from './routes/dashboard/settings/route'
@@ -55,10 +52,8 @@ import { Route as DashboardStandardsNewRouteImport } from './routes/dashboard/st
 import { Route as DashboardStandardsCompositionProfilesRouteImport } from './routes/dashboard/standards/composition-profiles'
 import { Route as DashboardSettingsUnitsRouteImport } from './routes/dashboard/settings/units'
 import { Route as DashboardSettingsSignatureRouteImport } from './routes/dashboard/settings/signature'
-import { Route as DashboardSettingsSecurityRouteImport } from './routes/dashboard/settings/security'
 import { Route as DashboardSettingsProfileRouteImport } from './routes/dashboard/settings/profile'
 import { Route as DashboardSettingsPortalDomainRouteImport } from './routes/dashboard/settings/portal-domain'
-import { Route as DashboardSettingsPasskeysRouteImport } from './routes/dashboard/settings/passkeys'
 import { Route as DashboardSettingsOrganizationRouteImport } from './routes/dashboard/settings/organization'
 import { Route as DashboardSettingsNotificationsRouteImport } from './routes/dashboard/settings/notifications'
 import { Route as DashboardSettingsMembersRouteImport } from './routes/dashboard/settings/members'
@@ -71,7 +66,6 @@ import { Route as DashboardSettingsCertificateReleaseRouteImport } from './route
 import { Route as DashboardSettingsCertificateNumberingRouteImport } from './routes/dashboard/settings/certificate-numbering'
 import { Route as DashboardSettingsBrandingRouteImport } from './routes/dashboard/settings/branding'
 import { Route as DashboardSettingsAutomaticSendRouteImport } from './routes/dashboard/settings/automatic-send'
-import { Route as DashboardSettingsAuthenticationRouteImport } from './routes/dashboard/settings/authentication'
 import { Route as DashboardSettingsAppearanceRouteImport } from './routes/dashboard/settings/appearance'
 import { Route as DashboardSettingsAccreditedScopeRouteImport } from './routes/dashboard/settings/accredited-scope'
 import { Route as DashboardServicesNewRouteImport } from './routes/dashboard/services/new'
@@ -144,14 +138,9 @@ import { Route as DashboardClientsGroupsGroupIdUnidadesRouteImport } from './rou
 import { Route as DashboardClientsGroupsGroupIdOverviewRouteImport } from './routes/dashboard/clients/groups/$groupId/overview'
 import { Route as DashboardClientsGroupsGroupIdGestorRouteImport } from './routes/dashboard/clients/groups/$groupId/gestor'
 
-const MagicLinkRoute = MagicLinkRouteImport.update({
-  id: '/magic-link',
-  path: '/magic-link',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClaimAccountRoute = ClaimAccountRouteImport.update({
-  id: '/claim-account',
-  path: '/claim-account',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
@@ -162,11 +151,6 @@ const DashboardRouteRoute = DashboardRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignInIndexRoute = SignInIndexRouteImport.update({
-  id: '/sign-in/',
-  path: '/sign-in/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -183,11 +167,6 @@ const DashboardReportsRoute = DashboardReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
   getParentRoute: () => DashboardRouteRoute,
-} as any)
-const AcceptInvitationIdRoute = AcceptInvitationIdRouteImport.update({
-  id: '/accept-invitation/$id',
-  path: '/accept-invitation/$id',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardStandardsRouteRoute = DashboardStandardsRouteRouteImport.update({
   id: '/standards',
@@ -380,12 +359,6 @@ const DashboardSettingsSignatureRoute =
     path: '/signature',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
-const DashboardSettingsSecurityRoute =
-  DashboardSettingsSecurityRouteImport.update({
-    id: '/security',
-    path: '/security',
-    getParentRoute: () => DashboardSettingsRouteRoute,
-  } as any)
 const DashboardSettingsProfileRoute =
   DashboardSettingsProfileRouteImport.update({
     id: '/profile',
@@ -396,12 +369,6 @@ const DashboardSettingsPortalDomainRoute =
   DashboardSettingsPortalDomainRouteImport.update({
     id: '/portal-domain',
     path: '/portal-domain',
-    getParentRoute: () => DashboardSettingsRouteRoute,
-  } as any)
-const DashboardSettingsPasskeysRoute =
-  DashboardSettingsPasskeysRouteImport.update({
-    id: '/passkeys',
-    path: '/passkeys',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
 const DashboardSettingsOrganizationRoute =
@@ -473,12 +440,6 @@ const DashboardSettingsAutomaticSendRoute =
   DashboardSettingsAutomaticSendRouteImport.update({
     id: '/automatic-send',
     path: '/automatic-send',
-    getParentRoute: () => DashboardSettingsRouteRoute,
-  } as any)
-const DashboardSettingsAuthenticationRoute =
-  DashboardSettingsAuthenticationRouteImport.update({
-    id: '/authentication',
-    path: '/authentication',
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any)
 const DashboardSettingsAppearanceRoute =
@@ -885,8 +846,7 @@ const DashboardClientsGroupsGroupIdGestorRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/claim-account': typeof ClaimAccountRoute
-  '/magic-link': typeof MagicLinkRoute
+  '/login': typeof LoginRoute
   '/dashboard/assets': typeof DashboardAssetsRouteRouteWithChildren
   '/dashboard/capa': typeof DashboardCapaRouteRouteWithChildren
   '/dashboard/clients': typeof DashboardClientsRouteRouteWithChildren
@@ -903,11 +863,9 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/dashboard/spc': typeof DashboardSpcRouteRouteWithChildren
   '/dashboard/standards': typeof DashboardStandardsRouteRouteWithChildren
-  '/accept-invitation/$id': typeof AcceptInvitationIdRoute
   '/dashboard/reports': typeof DashboardReportsRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/dashboard/': typeof DashboardIndexRoute
-  '/sign-in/': typeof SignInIndexRoute
   '/dashboard/assets/$id': typeof DashboardAssetsIdRouteRouteWithChildren
   '/dashboard/clients/$id': typeof DashboardClientsIdRouteRouteWithChildren
   '/dashboard/finance/contracts': typeof DashboardFinanceContractsRouteRouteWithChildren
@@ -938,7 +896,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/services/new': typeof DashboardServicesNewRoute
   '/dashboard/settings/accredited-scope': typeof DashboardSettingsAccreditedScopeRoute
   '/dashboard/settings/appearance': typeof DashboardSettingsAppearanceRoute
-  '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
   '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
@@ -951,10 +908,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
-  '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
   '/dashboard/settings/portal-domain': typeof DashboardSettingsPortalDomainRoute
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
-  '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
   '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/units': typeof DashboardSettingsUnitsRoute
   '/dashboard/standards/composition-profiles': typeof DashboardStandardsCompositionProfilesRoute
@@ -1020,14 +975,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/claim-account': typeof ClaimAccountRoute
-  '/magic-link': typeof MagicLinkRoute
+  '/login': typeof LoginRoute
   '/dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
-  '/accept-invitation/$id': typeof AcceptInvitationIdRoute
   '/dashboard/reports': typeof DashboardReportsRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/dashboard': typeof DashboardIndexRoute
-  '/sign-in': typeof SignInIndexRoute
   '/dashboard/assets/new': typeof DashboardAssetsNewRoute
   '/dashboard/capa/new': typeof DashboardCapaNewRoute
   '/dashboard/clients/new': typeof DashboardClientsNewRoute
@@ -1053,7 +1005,6 @@ export interface FileRoutesByTo {
   '/dashboard/services/new': typeof DashboardServicesNewRoute
   '/dashboard/settings/accredited-scope': typeof DashboardSettingsAccreditedScopeRoute
   '/dashboard/settings/appearance': typeof DashboardSettingsAppearanceRoute
-  '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
   '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
@@ -1066,10 +1017,8 @@ export interface FileRoutesByTo {
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
-  '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
   '/dashboard/settings/portal-domain': typeof DashboardSettingsPortalDomainRoute
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
-  '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
   '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/units': typeof DashboardSettingsUnitsRoute
   '/dashboard/standards/composition-profiles': typeof DashboardStandardsCompositionProfilesRoute
@@ -1136,8 +1085,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/claim-account': typeof ClaimAccountRoute
-  '/magic-link': typeof MagicLinkRoute
+  '/login': typeof LoginRoute
   '/dashboard/assets': typeof DashboardAssetsRouteRouteWithChildren
   '/dashboard/capa': typeof DashboardCapaRouteRouteWithChildren
   '/dashboard/clients': typeof DashboardClientsRouteRouteWithChildren
@@ -1154,11 +1102,9 @@ export interface FileRoutesById {
   '/dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/dashboard/spc': typeof DashboardSpcRouteRouteWithChildren
   '/dashboard/standards': typeof DashboardStandardsRouteRouteWithChildren
-  '/accept-invitation/$id': typeof AcceptInvitationIdRoute
   '/dashboard/reports': typeof DashboardReportsRoute
   '/onboarding/organization': typeof OnboardingOrganizationRoute
   '/dashboard/': typeof DashboardIndexRoute
-  '/sign-in/': typeof SignInIndexRoute
   '/dashboard/assets/$id': typeof DashboardAssetsIdRouteRouteWithChildren
   '/dashboard/clients/$id': typeof DashboardClientsIdRouteRouteWithChildren
   '/dashboard/finance/contracts': typeof DashboardFinanceContractsRouteRouteWithChildren
@@ -1189,7 +1135,6 @@ export interface FileRoutesById {
   '/dashboard/services/new': typeof DashboardServicesNewRoute
   '/dashboard/settings/accredited-scope': typeof DashboardSettingsAccreditedScopeRoute
   '/dashboard/settings/appearance': typeof DashboardSettingsAppearanceRoute
-  '/dashboard/settings/authentication': typeof DashboardSettingsAuthenticationRoute
   '/dashboard/settings/automatic-send': typeof DashboardSettingsAutomaticSendRoute
   '/dashboard/settings/branding': typeof DashboardSettingsBrandingRoute
   '/dashboard/settings/certificate-numbering': typeof DashboardSettingsCertificateNumberingRoute
@@ -1202,10 +1147,8 @@ export interface FileRoutesById {
   '/dashboard/settings/members': typeof DashboardSettingsMembersRoute
   '/dashboard/settings/notifications': typeof DashboardSettingsNotificationsRoute
   '/dashboard/settings/organization': typeof DashboardSettingsOrganizationRoute
-  '/dashboard/settings/passkeys': typeof DashboardSettingsPasskeysRoute
   '/dashboard/settings/portal-domain': typeof DashboardSettingsPortalDomainRoute
   '/dashboard/settings/profile': typeof DashboardSettingsProfileRoute
-  '/dashboard/settings/security': typeof DashboardSettingsSecurityRoute
   '/dashboard/settings/signature': typeof DashboardSettingsSignatureRoute
   '/dashboard/settings/units': typeof DashboardSettingsUnitsRoute
   '/dashboard/standards/composition-profiles': typeof DashboardStandardsCompositionProfilesRoute
@@ -1274,8 +1217,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
-    | '/claim-account'
-    | '/magic-link'
+    | '/login'
     | '/dashboard/assets'
     | '/dashboard/capa'
     | '/dashboard/clients'
@@ -1292,11 +1234,9 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/spc'
     | '/dashboard/standards'
-    | '/accept-invitation/$id'
     | '/dashboard/reports'
     | '/onboarding/organization'
     | '/dashboard/'
-    | '/sign-in/'
     | '/dashboard/assets/$id'
     | '/dashboard/clients/$id'
     | '/dashboard/finance/contracts'
@@ -1327,7 +1267,6 @@ export interface FileRouteTypes {
     | '/dashboard/services/new'
     | '/dashboard/settings/accredited-scope'
     | '/dashboard/settings/appearance'
-    | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
     | '/dashboard/settings/branding'
     | '/dashboard/settings/certificate-numbering'
@@ -1340,10 +1279,8 @@ export interface FileRouteTypes {
     | '/dashboard/settings/members'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
-    | '/dashboard/settings/passkeys'
     | '/dashboard/settings/portal-domain'
     | '/dashboard/settings/profile'
-    | '/dashboard/settings/security'
     | '/dashboard/settings/signature'
     | '/dashboard/settings/units'
     | '/dashboard/standards/composition-profiles'
@@ -1409,14 +1346,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/claim-account'
-    | '/magic-link'
+    | '/login'
     | '/dashboard/settings'
-    | '/accept-invitation/$id'
     | '/dashboard/reports'
     | '/onboarding/organization'
     | '/dashboard'
-    | '/sign-in'
     | '/dashboard/assets/new'
     | '/dashboard/capa/new'
     | '/dashboard/clients/new'
@@ -1442,7 +1376,6 @@ export interface FileRouteTypes {
     | '/dashboard/services/new'
     | '/dashboard/settings/accredited-scope'
     | '/dashboard/settings/appearance'
-    | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
     | '/dashboard/settings/branding'
     | '/dashboard/settings/certificate-numbering'
@@ -1455,10 +1388,8 @@ export interface FileRouteTypes {
     | '/dashboard/settings/members'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
-    | '/dashboard/settings/passkeys'
     | '/dashboard/settings/portal-domain'
     | '/dashboard/settings/profile'
-    | '/dashboard/settings/security'
     | '/dashboard/settings/signature'
     | '/dashboard/settings/units'
     | '/dashboard/standards/composition-profiles'
@@ -1524,8 +1455,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/dashboard'
-    | '/claim-account'
-    | '/magic-link'
+    | '/login'
     | '/dashboard/assets'
     | '/dashboard/capa'
     | '/dashboard/clients'
@@ -1542,11 +1472,9 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/spc'
     | '/dashboard/standards'
-    | '/accept-invitation/$id'
     | '/dashboard/reports'
     | '/onboarding/organization'
     | '/dashboard/'
-    | '/sign-in/'
     | '/dashboard/assets/$id'
     | '/dashboard/clients/$id'
     | '/dashboard/finance/contracts'
@@ -1577,7 +1505,6 @@ export interface FileRouteTypes {
     | '/dashboard/services/new'
     | '/dashboard/settings/accredited-scope'
     | '/dashboard/settings/appearance'
-    | '/dashboard/settings/authentication'
     | '/dashboard/settings/automatic-send'
     | '/dashboard/settings/branding'
     | '/dashboard/settings/certificate-numbering'
@@ -1590,10 +1517,8 @@ export interface FileRouteTypes {
     | '/dashboard/settings/members'
     | '/dashboard/settings/notifications'
     | '/dashboard/settings/organization'
-    | '/dashboard/settings/passkeys'
     | '/dashboard/settings/portal-domain'
     | '/dashboard/settings/profile'
-    | '/dashboard/settings/security'
     | '/dashboard/settings/signature'
     | '/dashboard/settings/units'
     | '/dashboard/standards/composition-profiles'
@@ -1661,27 +1586,17 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
-  ClaimAccountRoute: typeof ClaimAccountRoute
-  MagicLinkRoute: typeof MagicLinkRoute
-  AcceptInvitationIdRoute: typeof AcceptInvitationIdRoute
+  LoginRoute: typeof LoginRoute
   OnboardingOrganizationRoute: typeof OnboardingOrganizationRoute
-  SignInIndexRoute: typeof SignInIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/magic-link': {
-      id: '/magic-link'
-      path: '/magic-link'
-      fullPath: '/magic-link'
-      preLoaderRoute: typeof MagicLinkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/claim-account': {
-      id: '/claim-account'
-      path: '/claim-account'
-      fullPath: '/claim-account'
-      preLoaderRoute: typeof ClaimAccountRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -1696,13 +1611,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in/': {
-      id: '/sign-in/'
-      path: '/sign-in'
-      fullPath: '/sign-in/'
-      preLoaderRoute: typeof SignInIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -1725,13 +1633,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/reports'
       preLoaderRoute: typeof DashboardReportsRouteImport
       parentRoute: typeof DashboardRouteRoute
-    }
-    '/accept-invitation/$id': {
-      id: '/accept-invitation/$id'
-      path: '/accept-invitation/$id'
-      fullPath: '/accept-invitation/$id'
-      preLoaderRoute: typeof AcceptInvitationIdRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/dashboard/standards': {
       id: '/dashboard/standards'
@@ -1992,13 +1893,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsSignatureRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
-    '/dashboard/settings/security': {
-      id: '/dashboard/settings/security'
-      path: '/security'
-      fullPath: '/dashboard/settings/security'
-      preLoaderRoute: typeof DashboardSettingsSecurityRouteImport
-      parentRoute: typeof DashboardSettingsRouteRoute
-    }
     '/dashboard/settings/profile': {
       id: '/dashboard/settings/profile'
       path: '/profile'
@@ -2011,13 +1905,6 @@ declare module '@tanstack/react-router' {
       path: '/portal-domain'
       fullPath: '/dashboard/settings/portal-domain'
       preLoaderRoute: typeof DashboardSettingsPortalDomainRouteImport
-      parentRoute: typeof DashboardSettingsRouteRoute
-    }
-    '/dashboard/settings/passkeys': {
-      id: '/dashboard/settings/passkeys'
-      path: '/passkeys'
-      fullPath: '/dashboard/settings/passkeys'
-      preLoaderRoute: typeof DashboardSettingsPasskeysRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/organization': {
@@ -2102,13 +1989,6 @@ declare module '@tanstack/react-router' {
       path: '/automatic-send'
       fullPath: '/dashboard/settings/automatic-send'
       preLoaderRoute: typeof DashboardSettingsAutomaticSendRouteImport
-      parentRoute: typeof DashboardSettingsRouteRoute
-    }
-    '/dashboard/settings/authentication': {
-      id: '/dashboard/settings/authentication'
-      path: '/authentication'
-      fullPath: '/dashboard/settings/authentication'
-      preLoaderRoute: typeof DashboardSettingsAuthenticationRouteImport
       parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/dashboard/settings/appearance': {
@@ -3004,7 +2884,6 @@ const DashboardSettingsIntegrationsRouteWithChildren =
 interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsAccreditedScopeRoute: typeof DashboardSettingsAccreditedScopeRoute
   DashboardSettingsAppearanceRoute: typeof DashboardSettingsAppearanceRoute
-  DashboardSettingsAuthenticationRoute: typeof DashboardSettingsAuthenticationRoute
   DashboardSettingsAutomaticSendRoute: typeof DashboardSettingsAutomaticSendRoute
   DashboardSettingsBrandingRoute: typeof DashboardSettingsBrandingRoute
   DashboardSettingsCertificateNumberingRoute: typeof DashboardSettingsCertificateNumberingRoute
@@ -3017,10 +2896,8 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsMembersRoute: typeof DashboardSettingsMembersRoute
   DashboardSettingsNotificationsRoute: typeof DashboardSettingsNotificationsRoute
   DashboardSettingsOrganizationRoute: typeof DashboardSettingsOrganizationRoute
-  DashboardSettingsPasskeysRoute: typeof DashboardSettingsPasskeysRoute
   DashboardSettingsPortalDomainRoute: typeof DashboardSettingsPortalDomainRoute
   DashboardSettingsProfileRoute: typeof DashboardSettingsProfileRoute
-  DashboardSettingsSecurityRoute: typeof DashboardSettingsSecurityRoute
   DashboardSettingsSignatureRoute: typeof DashboardSettingsSignatureRoute
   DashboardSettingsUnitsRoute: typeof DashboardSettingsUnitsRoute
 }
@@ -3030,7 +2907,6 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsAccreditedScopeRoute:
       DashboardSettingsAccreditedScopeRoute,
     DashboardSettingsAppearanceRoute: DashboardSettingsAppearanceRoute,
-    DashboardSettingsAuthenticationRoute: DashboardSettingsAuthenticationRoute,
     DashboardSettingsAutomaticSendRoute: DashboardSettingsAutomaticSendRoute,
     DashboardSettingsBrandingRoute: DashboardSettingsBrandingRoute,
     DashboardSettingsCertificateNumberingRoute:
@@ -3046,10 +2922,8 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsMembersRoute: DashboardSettingsMembersRoute,
     DashboardSettingsNotificationsRoute: DashboardSettingsNotificationsRoute,
     DashboardSettingsOrganizationRoute: DashboardSettingsOrganizationRoute,
-    DashboardSettingsPasskeysRoute: DashboardSettingsPasskeysRoute,
     DashboardSettingsPortalDomainRoute: DashboardSettingsPortalDomainRoute,
     DashboardSettingsProfileRoute: DashboardSettingsProfileRoute,
-    DashboardSettingsSecurityRoute: DashboardSettingsSecurityRoute,
     DashboardSettingsSignatureRoute: DashboardSettingsSignatureRoute,
     DashboardSettingsUnitsRoute: DashboardSettingsUnitsRoute,
   }
@@ -3152,11 +3026,8 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
-  ClaimAccountRoute: ClaimAccountRoute,
-  MagicLinkRoute: MagicLinkRoute,
-  AcceptInvitationIdRoute: AcceptInvitationIdRoute,
+  LoginRoute: LoginRoute,
   OnboardingOrganizationRoute: OnboardingOrganizationRoute,
-  SignInIndexRoute: SignInIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

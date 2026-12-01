@@ -36,7 +36,7 @@ describe("portal route registry", () => {
   it("titles a page by its route", () => {
     expect(routeTitle("/reliability")).toBe("Confiabilidade");
     expect(routeTitle("/service-orders/abc")).toBe("Ordem de serviço");
-    expect(routeTitle("/sign-in")).toBe("Entrar");
+    expect(routeTitle("/login")).toBe("Entrar");
   });
 
   it("builds a breadcrumb with a crumb per served prefix", () => {
@@ -123,10 +123,8 @@ describe("portal route registry", () => {
         ]),
       );
       for (const publicPrefix of [
-        "/sign-in",
+        "/login",
         "/v",
-        "/magic-link",
-        "/accept-invite",
         "/access-code",
         "/service-order-access",
       ]) {

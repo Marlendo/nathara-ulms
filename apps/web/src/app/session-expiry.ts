@@ -4,16 +4,16 @@
  *
  * - a 401 is never retried (signing in is the only fix), and
  * - the first one shows a persistent "Sessão expirada" notice whose action goes
- *   to sign-in and back here (`?redirect=`). Navigation goes through the router,
+ *   to the login redirect and back here (`?redirect=`). Navigation goes through the router,
  *   so the execution worksheet's unsaved-changes guard still offers to keep the
  *   readings as a local draft before leaving. Later 401s while the notice is up
  *   add nothing.
  *
  * The desktop follows the same rule. Its 401s come from the cloud (a cloud-only
  * screen, or the session behind the sync, which also shows `auth_required` in
- * the data-source indicator), so the way back in is the same sign-in page; the
+ * the data-source indicator), so the way back in is the same login redirect; the
  * only difference is that a desktop with an offline snapshot would bounce
- * `/sign-in` straight back to the dashboard (`hasDesktopSession`), so the
+ * `/login` straight back to the dashboard (`hasDesktopSession`), so the
  * action first marks the desktop signed out (`prepareSignIn`). That keeps the
  * local database and the queued changes: it is not a sign-out, nothing is
  * forgotten, and offline work keeps going until the person chooses to sign in.
@@ -36,13 +36,13 @@ export function shouldRetryQuery(failureCount: number, error: unknown) {
 }
 
 export type SessionExpiryDeps = {
-  /** The current location (path + search), where sign-in should come back to. */
+  /** The current location (path + search), where the login redirect should come back to. */
   currentLocation: () => string
   /** Shows the persistent notice; `onSignIn` is its action, `onDismiss` its close. */
   notify: (actions: { onSignIn: () => void; onDismiss: () => void }) => void
-  /** Goes to sign-in through the router. */
+  /** Goes to the login redirect through the router. */
   goToSignIn: (redirect: string) => void
-  /** Runs when the person chooses to sign in, just before `goToSignIn`. */
+  /** Runs when the person chooses to sign in again, just before `goToSignIn`. */
   prepareSignIn?: () => void
 }
 
@@ -65,7 +65,7 @@ export function createSessionExpiryHandler(deps: SessionExpiryDeps) {
         noticeShown = false
         deps.prepareSignIn?.()
         deps.goToSignIn(
-          location.startsWith('/sign-in') ? '/dashboard' : location,
+          location.startsWith('/login') ? '/dashboard' : location,
         )
       },
       onDismiss: () => {

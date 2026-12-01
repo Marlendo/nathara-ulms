@@ -135,7 +135,7 @@ export function OrganizationOnboardingPage({
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => navigate({ to: '/sign-in' })}
+                    onClick={() => navigate({ to: '/login', search: { redirect: undefined } })}
                   >
                     Voltar para login
                   </Button>

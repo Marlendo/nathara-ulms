@@ -12,7 +12,7 @@ export const Route = createFileRoute('/onboarding/organization')({
   }),
   beforeLoad: async () => {
     if (!(await hasRuntimeSession())) {
-      throw redirect({ to: '/sign-in' })
+      throw redirect({ to: '/login', search: { redirect: undefined } })
     }
   },
   component: OrganizationOnboardingRoute,

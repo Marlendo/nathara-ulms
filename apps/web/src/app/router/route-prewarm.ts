@@ -54,7 +54,6 @@ import {
   prewarmRequestDetail,
   prewarmRequestsIndex,
 } from '@/features/requests/queries'
-import { prewarmInvitation } from '@/features/public/queries'
 import { prewarmReportsIndex } from '@/features/reports/queries'
 import {
   prewarmNewServiceOrder,
@@ -69,7 +68,6 @@ import {
 } from '@/features/services/queries'
 import {
   prewarmEnvironmentSettings,
-  prewarmAuthenticationSettings,
   prewarmCertificateNumberingSettings,
   prewarmCertificateSettings,
   prewarmNotificationSettings,
@@ -94,7 +92,7 @@ const PREWARM_COOLDOWN_MS = 3_000
 
 // The route registry owns which routes exist and which pathname belongs to
 // which; this module only says what to warm for the ones that have a loader.
-type PrewarmRouteId = DashboardRouteId | '/accept-invitation/$id'
+type PrewarmRouteId = DashboardRouteId
 
 type RoutePrewarmContext = {
   queryClient: QueryClient
@@ -225,8 +223,6 @@ const routePrewarms: Partial<Record<PrewarmRouteId, RoutePrewarm>> = {
     prewarmFinanceContractDetail(context.queryClient, param(context, 'id')),
   '/dashboard/reports': ({ queryClient }) =>
     prewarmReportsIndex(queryClient, dashboardOrgId()),
-  '/dashboard/settings/authentication': ({ queryClient }) =>
-    prewarmAuthenticationSettings(queryClient, dashboardOrgId()),
   '/dashboard/settings/certificate-numbering': ({ queryClient }) =>
     prewarmCertificateNumberingSettings(queryClient),
   '/dashboard/settings/certificates': ({ queryClient }) =>
@@ -239,15 +235,12 @@ const routePrewarms: Partial<Record<PrewarmRouteId, RoutePrewarm>> = {
     prewarmEnvironmentSettings(queryClient, dashboardUnitId()),
   '/dashboard/settings/notifications': ({ queryClient }) =>
     prewarmNotificationSettings(queryClient),
-  '/accept-invitation/$id': (context) =>
-    prewarmInvitation(context.queryClient, param(context, 'id')),
 }
 
 // Matched against every route, not just the ones with a loader, so a static
 // page (`/dashboard/clients/new`) is not taken for a `$id` one.
 const routePatterns: readonly PrewarmRouteId[] = [
   ...listDashboardRouteIds(),
-  '/accept-invitation/$id',
 ]
 
 const prewarmState = new Map<

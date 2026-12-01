@@ -37,7 +37,6 @@ import {
 } from '@/runtime/use-local-partition'
 import { isDesktopRuntime } from '@/runtime/desktop'
 import { getDashboardBootstrapState } from './dashboard-bootstrap-model'
-import { PasskeyNudgeBanner } from '@/features/passkeys/components/passkey-nudge-banner'
 
 export function DashboardLayout() {
   const location = useLocation()
@@ -156,11 +155,6 @@ export function DashboardLayout() {
                 <CloudOnlyOfflineState title="Disponível apenas online" />
               ) : (
                 <>
-                  {/* Only on the home page: the floating card would sit over
-                      forms and tables everywhere else. */}
-                  {pathname === '/dashboard' || pathname === '/dashboard/' ? (
-                    <PasskeyNudgeBanner />
-                  ) : null}
                   <Outlet />
                 </>
               )}

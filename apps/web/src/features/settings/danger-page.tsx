@@ -33,7 +33,7 @@ export function DangerSettingsPage() {
     setIsSigningOut(true)
     try {
       await revokeAllSessions()
-      window.location.href = '/sign-in'
+      window.location.href = '/login'
     } catch (err) {
       console.error('Failed to sign out everywhere:', err)
       setIsSigningOut(false)

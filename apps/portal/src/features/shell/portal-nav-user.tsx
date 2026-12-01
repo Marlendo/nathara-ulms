@@ -38,7 +38,7 @@ export function PortalNavUser() {
     await portalSignOut({
       fetchOptions: {
         onSuccess: () => {
-          window.location.href = "/sign-in";
+          window.location.href = "/login";
         },
       },
     });

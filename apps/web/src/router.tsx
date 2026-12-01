@@ -38,7 +38,7 @@ export const getRouter = () => {
         onDismiss,
       })
     },
-    // The desktop would otherwise bounce /sign-in back to the dashboard on its
+    // The desktop would otherwise bounce /login back to the dashboard on its
     // offline snapshot.
     prepareSignIn: isDesktop ? markDesktopSignedOut : undefined,
     goToSignIn: (redirect) => goToSignIn(redirect),
@@ -73,7 +73,7 @@ export const getRouter = () => {
   currentLocation = () =>
     `${router.state.location.pathname}${router.state.location.searchStr}`
   goToSignIn = (redirect) => {
-    void router.navigate({ to: '/sign-in', search: { redirect } })
+    void router.navigate({ to: '/login', search: { redirect } })
   }
 
   return router

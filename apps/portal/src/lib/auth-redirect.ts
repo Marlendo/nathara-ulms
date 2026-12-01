@@ -11,6 +11,6 @@ export function sanitizePortalRedirect(value: string | undefined): string {
   return sanitizeInternalRedirect(value, {
     fallback: "/",
     allowedPrefixes: ALLOWED_PREFIXES,
-    blockedPrefixes: ["/sign-in"],
+    blockedPrefixes: ["/login"],
   });
 }

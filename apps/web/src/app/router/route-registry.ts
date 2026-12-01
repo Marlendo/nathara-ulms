@@ -421,21 +421,6 @@ export const dashboardRoutes = {
     headContext: 'Configurações',
     settingsNav: { group: 'account' },
   },
-  '/dashboard/settings/security': {
-    title: 'Segurança',
-    headContext: 'Configurações',
-    settingsNav: { group: 'account' },
-  },
-  '/dashboard/settings/authentication': {
-    title: 'Autenticação',
-    headContext: 'Configurações',
-    settingsNav: { group: 'account' },
-  },
-  '/dashboard/settings/passkeys': {
-    title: 'Passkeys',
-    headContext: 'Configurações',
-    settingsNav: { group: 'account' },
-  },
 
   // Settings: laboratory
   '/dashboard/settings/organization': {

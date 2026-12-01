@@ -31,7 +31,7 @@ export function NavigationGroup() {
       toast.success('Sessão encerrada', {
         description: 'Você foi desconectado com sucesso.',
       })
-      navigate({ to: '/sign-in' })
+      navigate({ to: '/login', search: { redirect: undefined } })
     } catch {
       toast.error('Erro ao sair', {
         description: 'Não foi possível encerrar a sessão.',

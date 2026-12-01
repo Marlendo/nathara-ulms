@@ -78,7 +78,7 @@ export function NavUser() {
     await forgetDesktopOfflineAccess()
     // Nothing cached may outlive the session that fetched it.
     queryClient.clear()
-    window.location.replace('/sign-in')
+    window.location.replace('/login')
   }
 
   if (isPending) {

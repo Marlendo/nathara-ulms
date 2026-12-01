@@ -151,9 +151,8 @@ const portalRoutes = {
     settingsNav: { icon: "notifications" },
     afterSignIn: true,
   },
-  "/sign-in": { title: "Entrar", afterSignIn: false },
-  "/magic-link": { title: "Link de acesso", afterSignIn: false },
-  "/accept-invite": { title: "Convite", afterSignIn: false },
+  // SSO-MIGRATION M-2: satu-satunya pintu masuk — redirect murni ke SSO pusat.
+  "/login": { title: "Entrar", afterSignIn: false },
   "/access-code": { title: "Acesso ao orçamento", afterSignIn: false },
   "/service-order-access/$token": { title: "Orçamento", afterSignIn: false },
   "/v/$token": { title: "Verificação de certificado", afterSignIn: false },

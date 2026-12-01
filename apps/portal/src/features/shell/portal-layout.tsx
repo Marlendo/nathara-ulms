@@ -161,7 +161,7 @@ export function PortalLayout({
   }
 
   if (!session || (!sessionPending && liveSession === null)) {
-    return <Navigate to="/sign-in" search={{ redirect: signInRedirect }} />;
+    return <Navigate to="/login" search={{ redirect: signInRedirect }} />;
   }
 
   if (orgsLoading) {
@@ -195,7 +195,7 @@ export function PortalLayout({
               variant="outline"
               onClick={async () => {
                 await portalSignOut();
-                navigate({ to: "/sign-in" });
+                navigate({ to: "/login", search: { redirect: undefined } });
               }}
             >
               Sair

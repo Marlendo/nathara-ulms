@@ -36,7 +36,7 @@ export async function dashboardBeforeLoad({
 
   if (!(await hasRuntimeSession())) {
     throw redirect({
-      to: '/sign-in',
+      to: '/login',
       search: { redirect: continuationHref(location) },
     })
   }

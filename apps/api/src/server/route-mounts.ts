@@ -11,7 +11,6 @@ import {
   trainingRecordsRouter,
 } from "../domains/quality/routes";
 import {
-  apiKeysRouter,
   onboardingRouter,
   invitationsRouter,
   labSetupRouter,
@@ -21,12 +20,9 @@ import {
   emailDomainsRouter,
   portalDomainsRouter,
   profileMediaRouter,
-  sessionsRouter,
   signaturesRouter,
   signingRouter,
-  ssoRouter,
   unitsRouter,
-  magicLinkRouter,
 } from "../domains/org/routes";
 import {
   assetTypesRouter,
@@ -62,11 +58,6 @@ import {
   portalVisitsRouter,
   portalRouter,
 } from "../domains/portal/routes";
-import {
-  publicApiRouter,
-  publicApiV2DocsRouter,
-  publicApiV2Router,
-} from "../domains/public-api/routes";
 import {
   portalServiceOrdersRouter,
   publicServiceOrderAccessRouter,
@@ -157,7 +148,12 @@ export function mountApiRoutes(
       .route("/api/visits", visitJobsRouter)
       .route("/api/visits", visitRescheduleRequestsRouter)
       .route("/api/verify", verifyRouter)
-      .route("/api/magic-link", magicLinkRouter)
+      // SSO-MIGRATION M-2 (S-02/S-08): router non-auth yang dimatikan fase-1
+      // (non-mount + 404 konsisten, disetujui SA): /api/sessions (sesi lama —
+      // NOL path baca sesi untuk auth), /api/sso (enterprise-SSO per-lab, BUKAN
+      // SSO pusat), /api/api-keys + /api/public/* (jalur header-auth), dan
+      // /api/magic-link (token login). verify/webhook/service-order-access
+      // publik berbasis token tetap mount (inventaris S-02, tanpa identitas).
       .route("/api/dashboard", dashboardRouter)
       .route("/api/reports", reportsRouter)
       .route("/api/onboarding", onboardingRouter)
@@ -175,9 +171,7 @@ export function mountApiRoutes(
       .route("/api/authorized-signatories", authorizedSignatoriesRouter)
       .route("/api/competences", competencesRouter)
       .route("/api/training-records", trainingRecordsRouter)
-      .route("/api/sessions", sessionsRouter)
-      .route("/api/sso", ssoRouter)
-      .route("/api/api-keys", apiKeysRouter)
+      .route("/api/certificate-numbering", certificateNumberingRouter)
       .route("/api/portal-domains", portalDomainsRouter)
       .route("/api/email-domains", emailDomainsRouter)
       .route("/api/certificate-numbering", certificateNumberingRouter)
@@ -188,10 +182,11 @@ export function mountApiRoutes(
       .route("/api/organization", organizationProfileRouter)
       .route("/api/organization-media", organizationMediaRouter)
       .route("/api/profile-media", profileMediaRouter)
+      // SSO-MIGRATION M-2 (S-02): /api/public/v1+v2 (jalur header-auth,
+      // non-mount + 404) dicabut fase-1. oot-ack + service-order-access
+      // (token milik pelanggan, tanpa identitas, tanpa sesi) tetap mount —
+      // tepi S-02 untuk re-verify Security per modul.
       .route("/api/public/oot-ack", ootAckRouter)
       .route("/api/public/service-order-access", publicServiceOrderAccessRouter)
-      .route("/api/public/v1", publicApiRouter)
-      .route("/api/public/v2", publicApiV2DocsRouter)
-      .route("/api/public/v2", publicApiV2Router)
   );
 }

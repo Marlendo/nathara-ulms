@@ -162,7 +162,7 @@ function useRefetchOnSyncCompletion(isDesktop: boolean) {
 
     let previous: SyncStatusSnapshot | null = latestBridgeSnapshot
 
-    return window.calibraBridge?.onSyncStatus((snapshot) => {
+    return window.calibraBridge?.onSyncStatus((snapshot: SyncStatusSnapshot) => {
       const cleared = syncCompletionClearedBlockers(previous, snapshot)
       previous = snapshot
       if (!cleared) return

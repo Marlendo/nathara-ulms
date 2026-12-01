@@ -84,7 +84,7 @@ export function DeleteOrganizationCard({
     await signOut().catch(() => undefined)
     // Nothing cached may outlive the organization it belonged to.
     queryClient.clear()
-    window.location.replace('/sign-in')
+    window.location.replace('/login')
   }
 
   return (

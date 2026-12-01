@@ -9,10 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as MagicLinkRouteImport } from './routes/magic-link'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AccessCodeRouteImport } from './routes/access-code'
-import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as VTokenRouteImport } from './routes/v/$token'
@@ -39,24 +37,14 @@ import { Route as AuthenticatedRequestsIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedCertificatesIdRouteImport } from './routes/_authenticated/certificates/$id'
 import { Route as AuthenticatedAssetsIdRouteImport } from './routes/_authenticated/assets/$id'
 
-const SignInRoute = SignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MagicLinkRoute = MagicLinkRouteImport.update({
-  id: '/magic-link',
-  path: '/magic-link',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccessCodeRoute = AccessCodeRouteImport.update({
   id: '/access-code',
   path: '/access-code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcceptInviteRoute = AcceptInviteRouteImport.update({
-  id: '/accept-invite',
-  path: '/accept-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -205,10 +193,8 @@ const AuthenticatedAssetsIdRoute = AuthenticatedAssetsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
-  '/accept-invite': typeof AcceptInviteRoute
   '/access-code': typeof AccessCodeRoute
-  '/magic-link': typeof MagicLinkRoute
-  '/sign-in': typeof SignInRoute
+  '/login': typeof LoginRoute
   '/assets': typeof AuthenticatedAssetsRouteRouteWithChildren
   '/requests': typeof AuthenticatedRequestsRouteRouteWithChildren
   '/service-orders': typeof AuthenticatedServiceOrdersRouteRouteWithChildren
@@ -234,10 +220,8 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AuthenticatedSettingsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/accept-invite': typeof AcceptInviteRoute
   '/access-code': typeof AccessCodeRoute
-  '/magic-link': typeof MagicLinkRoute
-  '/sign-in': typeof SignInRoute
+  '/login': typeof LoginRoute
   '/service-order-access/$token': typeof ServiceOrderAccessTokenRoute
   '/v/$token': typeof VTokenRoute
   '/': typeof AuthenticatedIndexRoute
@@ -262,10 +246,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/accept-invite': typeof AcceptInviteRoute
   '/access-code': typeof AccessCodeRoute
-  '/magic-link': typeof MagicLinkRoute
-  '/sign-in': typeof SignInRoute
+  '/login': typeof LoginRoute
   '/_authenticated/assets': typeof AuthenticatedAssetsRouteRouteWithChildren
   '/_authenticated/requests': typeof AuthenticatedRequestsRouteRouteWithChildren
   '/_authenticated/service-orders': typeof AuthenticatedServiceOrdersRouteRouteWithChildren
@@ -295,10 +277,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/accept-invite'
     | '/access-code'
-    | '/magic-link'
-    | '/sign-in'
+    | '/login'
     | '/assets'
     | '/requests'
     | '/service-orders'
@@ -324,10 +304,8 @@ export interface FileRouteTypes {
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/accept-invite'
     | '/access-code'
-    | '/magic-link'
-    | '/sign-in'
+    | '/login'
     | '/service-order-access/$token'
     | '/v/$token'
     | '/'
@@ -351,10 +329,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
-    | '/accept-invite'
     | '/access-code'
-    | '/magic-link'
-    | '/sign-in'
+    | '/login'
     | '/_authenticated/assets'
     | '/_authenticated/requests'
     | '/_authenticated/service-orders'
@@ -383,28 +359,19 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AcceptInviteRoute: typeof AcceptInviteRoute
   AccessCodeRoute: typeof AccessCodeRoute
-  MagicLinkRoute: typeof MagicLinkRoute
-  SignInRoute: typeof SignInRoute
+  LoginRoute: typeof LoginRoute
   ServiceOrderAccessTokenRoute: typeof ServiceOrderAccessTokenRoute
   VTokenRoute: typeof VTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sign-in': {
-      id: '/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/magic-link': {
-      id: '/magic-link'
-      path: '/magic-link'
-      fullPath: '/magic-link'
-      preLoaderRoute: typeof MagicLinkRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/access-code': {
@@ -412,13 +379,6 @@ declare module '@tanstack/react-router' {
       path: '/access-code'
       fullPath: '/access-code'
       preLoaderRoute: typeof AccessCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/accept-invite': {
-      id: '/accept-invite'
-      path: '/accept-invite'
-      fullPath: '/accept-invite'
-      preLoaderRoute: typeof AcceptInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -704,10 +664,8 @@ const AuthenticatedRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AcceptInviteRoute: AcceptInviteRoute,
   AccessCodeRoute: AccessCodeRoute,
-  MagicLinkRoute: MagicLinkRoute,
-  SignInRoute: SignInRoute,
+  LoginRoute: LoginRoute,
   ServiceOrderAccessTokenRoute: ServiceOrderAccessTokenRoute,
   VTokenRoute: VTokenRoute,
 }

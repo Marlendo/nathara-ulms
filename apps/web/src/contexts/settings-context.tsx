@@ -197,7 +197,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           ),
         )
       }
-      // Will redirect to sign-in, so no need to update state
+      // Will redirect to the login redirect, so no need to update state
     } catch (err) {
       const message =
         err instanceof Error

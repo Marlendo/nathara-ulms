@@ -53,7 +53,6 @@ const WINDOW_MS = 60_000;
 /** The endpoints a visitor reaches without signing in. */
 const PUBLIC_PREFIXES = [
   "/api/verify",
-  "/api/magic-link",
   "/api/public/oot-ack",
   "/api/public/service-order-access",
 ];
