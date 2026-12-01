@@ -41,6 +41,8 @@
     "tenancy:doc": "tsx ./scripts/tenancy-doc.ts",
     "gen:job-transitions-sql": "tsx ./scripts/gen-job-transitions-sql.ts",
     "gen:rls-sql": "tsx ./scripts/gen-rls-sql.ts",
+    "gen:account-grants": "bun ./scripts/gen-account-grants.ts",
+    "gen:account-grants:check": "bun ./scripts/gen-account-grants.ts --check",
     "gen:status-guards-sql": "tsx ./scripts/gen-status-guards-sql.ts"
   },
   "keywords": [],

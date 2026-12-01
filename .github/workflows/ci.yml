@@ -53,6 +53,11 @@ jobs:
       - name: Check blocked dependencies
         run: bun scripts/check-blocked-deps.mjs
 
+      # M-3 syarat (b) SA-0004 §2: kolom baru `account` tanpa grant-review =
+      # FAIL (default-deny fail-closed dipertahankan).
+      - name: S-03 account grants review (M-3b)
+        run: bun --filter @calibra-facil/db gen:account-grants:check
+
       - name: Image pins (Bun version, base-image digests)
         run: node scripts/check-bun-pin.mjs
 
