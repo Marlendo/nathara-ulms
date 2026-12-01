@@ -92,6 +92,7 @@ step("Preparing environment files");
 const base64Key = () => randomBytes(32).toString("base64");
 const generated = {
   BETTER_AUTH_SECRET: () => randomBytes(48).toString("base64url"),
+  ULMS_APP_SECRET: () => randomBytes(48).toString("base64url"),
   CRON_SECRET: () => randomBytes(32).toString("base64url"),
   SIGNING_MASTER_KEY: base64Key,
   INTEGRATIONS_MASTER_KEY: base64Key,

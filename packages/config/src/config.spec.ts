@@ -26,7 +26,7 @@ function productionEnv(
     API_URL: "https://calibra.example.com",
     APP_URL: "https://calibra.example.com",
     PORTAL_APP_URL: "https://portal.example.com",
-    BETTER_AUTH_SECRET: "a".repeat(48),
+    ULMS_APP_SECRET: "a".repeat(48),
     PORTAL_SERVICE_USER_ID: "portal-service",
     R2_ENDPOINT: "http://s3:7070",
     R2_ACCESS_KEY_ID: "calibra",
@@ -258,7 +258,7 @@ describe("REQ-CFG-1 required in production", () => {
       "DATABASE_URL",
       "API_URL",
       "APP_URL",
-      "BETTER_AUTH_SECRET",
+      "ULMS_APP_SECRET",
       "PORTAL_SERVICE_USER_ID",
       "R2_ACCESS_KEY_ID",
       "R2_SECRET_ACCESS_KEY",
@@ -302,18 +302,18 @@ describe("REQ-CFG-1 required in production", () => {
     const error = loadFailure(() =>
       loadApiConfig(
         productionEnv({
-          BETTER_AUTH_SECRET: "too-short",
+          ULMS_APP_SECRET: "too-short",
           SIGNING_MASTER_KEY: "not-a-256-bit-key",
         }),
       ),
     );
     const named = error.issues.map((issue) => issue.variable);
-    expect(named).toContain("BETTER_AUTH_SECRET");
+    expect(named).toContain("ULMS_APP_SECRET");
     expect(named).toContain("SIGNING_MASTER_KEY");
     // Development keeps working with short placeholder secrets.
     expect(() =>
       loadApiConfig({
-        BETTER_AUTH_SECRET: "short",
+        ULMS_APP_SECRET: "short",
         SIGNING_MASTER_KEY: "dev-key",
       }),
     ).not.toThrow();
@@ -377,7 +377,7 @@ describe("REQ-CFG-1 secrets are never echoed", () => {
     const error = loadFailure(() =>
       loadApiConfig(
         productionEnv({
-          BETTER_AUTH_SECRET: SECRET_SENTINEL.slice(0, 12),
+          ULMS_APP_SECRET: SECRET_SENTINEL.slice(0, 12),
           SIGNING_MASTER_KEY: SECRET_SENTINEL,
           INTEGRATIONS_MASTER_KEY: SECRET_SENTINEL,
           DATABASE_POOL_MAX: SECRET_SENTINEL,

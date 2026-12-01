@@ -126,8 +126,8 @@ export const portalPublicKeys = {
     ["portal-organizations", "accept-invite", organizationSlug] as const,
   invitation: (token: string | undefined) =>
     ["portal-invitation", token] as const,
-  magicLinkPreview: (token: string | undefined) =>
-    ["portal-magic-link-preview", token] as const,
+  // SSO-MIGRATION F-4 (R3): magicLinkPreview DIHAPUS — pabrik key mati
+  // (nol pemakai, nol route magic/sign-in/claim di web+portal).
   publicServiceOrder: (token: string) =>
     ["public-service-order", token] as const,
   verification: (token: string) => ["verification", token] as const,

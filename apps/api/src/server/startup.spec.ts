@@ -20,7 +20,7 @@ function productionEnv(
     DATABASE_URL: "postgres://calibra:pw@db:5432/calibra",
     API_URL: "https://calibra.example.com",
     APP_URL: "https://calibra.example.com",
-    BETTER_AUTH_SECRET: "b".repeat(48),
+    ULMS_APP_SECRET: "u".repeat(48),
     PORTAL_SERVICE_USER_ID: "portal-service",
     R2_ENDPOINT: "http://s3:7070",
     R2_ACCESS_KEY_ID: "calibra",
@@ -54,13 +54,37 @@ describe("API start-up configuration (REQ-CFG-2)", () => {
     expect(error.message).toMatch(/^Invalid api configuration/);
     for (const name of [
       "DATABASE_URL",
-      "BETTER_AUTH_SECRET",
+      "ULMS_APP_SECRET",
       "R2_BUCKET_NAME",
       "SIGNING_MASTER_KEY",
       "CRON_SECRET",
     ]) {
       expect(error.message).toContain(name);
     }
+    expect(error.message).not.toContain("BETTER_AUTH_SECRET");
+  });
+
+  it("REQ-CFG-2: S-08a — a legacy BETTER_AUTH_SECRET in production refuses the boot", () => {
+    const error = failure(() =>
+      buildApiBootEnv(productionEnv({ BETTER_AUTH_SECRET: "legacy-value" })),
+    );
+
+    expect(error.message).toMatch(/^Invalid api configuration/);
+    expect(error.message).toContain("BETTER_AUTH_SECRET");
+    expect(error.message).not.toContain("legacy-value");
+  });
+
+  it("REQ-CFG-2: S-08b — a SEED_* variable in production refuses the boot", () => {
+    const error = failure(() =>
+      buildApiBootEnv(productionEnv({ SEED_DEMO: "1" })),
+    );
+
+    expect(error.message).toMatch(/^Invalid api configuration/);
+    expect(error.message).toContain("SEED_");
+    // The development boot keeps accepting an (ignored) legacy secret.
+    expect(() =>
+      buildApiBootEnv({ BETTER_AUTH_SECRET: "dev-only" }),
+    ).not.toThrow();
   });
 
   it("REQ-CFG-2: a malformed value stops the boot without echoing it", () => {

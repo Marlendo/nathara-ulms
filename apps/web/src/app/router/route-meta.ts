@@ -90,7 +90,7 @@ export const dashboardNavSections = buildDashboardNavSections()
 export const dashboardSecondaryNavItems = [
   {
     title: 'Documentação',
-    url: 'https://calibrafacil.com/docs',
+    url: 'https://nathara.ac.id/docs',
     icon: 'documentation',
   },
 ] satisfies DashboardNavItem[]

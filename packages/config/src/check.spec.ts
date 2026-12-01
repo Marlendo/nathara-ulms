@@ -22,7 +22,7 @@ const PRODUCTION_FILE = [
   "DATABASE_URL=postgres://calibra:pw@db:5432/calibra",
   "API_URL=https://calibra.example.com",
   'APP_URL="https://calibra.example.com"',
-  `BETTER_AUTH_SECRET=${"c".repeat(48)}`,
+  `ULMS_APP_SECRET=${"u".repeat(48)}`,
   "PORTAL_SERVICE_USER_ID=portal-service",
   "R2_ENDPOINT=http://s3:7070",
   "R2_ACCESS_KEY_ID=calibra",
@@ -99,7 +99,7 @@ describe("REQ-CFG-6 checkConfig", () => {
   it("REQ-CFG-6: never echoes a value, secret or not", () => {
     const { env } = parseEnvFile(PRODUCTION_FILE);
     env.SIGNING_MASTER_KEY = SENTINEL;
-    env.BETTER_AUTH_SECRET = SENTINEL.slice(0, 10);
+    env.ULMS_APP_SECRET = SENTINEL.slice(0, 10);
     env.APP_URL = SENTINEL;
     env.SMTP_PORT = SENTINEL;
 
@@ -107,7 +107,7 @@ describe("REQ-CFG-6 checkConfig", () => {
     expect(result.ok).toBe(false);
     for (const variable of [
       "SIGNING_MASTER_KEY",
-      "BETTER_AUTH_SECRET",
+      "ULMS_APP_SECRET",
       "APP_URL",
       "SMTP_PORT",
     ]) {
@@ -127,7 +127,7 @@ describe("REQ-CFG-6 checkConfig", () => {
 
     const production = checkConfig("api", env, { production: true });
     expect(production.ok).toBe(false);
-    expect(production.report).toContain("BETTER_AUTH_SECRET");
+    expect(production.report).toContain("ULMS_APP_SECRET");
   });
 
   it("REQ-CFG-6: checks the worker's own requirements, and the local server's", () => {

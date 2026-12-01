@@ -56,7 +56,7 @@ export const storageGroup = defineGroup({
     mediaBucketName: text({
       env: "R2_MEDIA_BUCKET_NAME",
       description:
-        "Second media bucket override (slot DITUNDA fase-1: leave UNSET — media lives under the `media/` prefix of R2_BUCKET_NAME; set only when a second physical bucket is ever created).",
+        "Second media bucket: slot DITUNDA fase-1 (single-bucket: media lives under the `media/` prefix of R2_BUCKET_NAME). Leave UNSET unless a second physical bucket is ever created.",
       example: example.commented(""),
     }),
   },

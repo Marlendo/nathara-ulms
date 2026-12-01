@@ -17,8 +17,9 @@
  * step recognises what it already created). `--quick` builds a smaller history
  * (about 30 approved calibrations instead of 112). Certificates are rendered
  * for the 40 newest approvals (each is a Chromium render); `--all-certificates`
- * renders them all. Refuses to run against anything but a local database (pass
- * --allow-remote to override).
+ * renders them all. S-08b penuh: TOLAK mutlak bila NODE_ENV=production atau
+ * target host sentral/prod (staging-postgres-18, *.nathara.ac.id — tanpa
+ * override); host non-lokal lain butuh `--allow-remote` eksplisit.
  *
  * Row-level security: every CLI command is an operator tool and runs as
  * the table OWNER by design, on the system connection (`systemDb`: the owner
@@ -51,10 +52,36 @@ import { seedStandards } from "./seed-demo/standards";
 
 const SEED_VERSION = 1;
 
-function assertLocalDatabase() {
-  const databaseUrl = process.env.DATABASE_URL;
+/**
+ * S-08b penuh (F-2): seed/demo + session-forging HANYA untuk database lokal.
+ * - NODE_ENV=production → TOLAK mutlak (tanpa override).
+ * - host sentral/prod (staging-postgres-18, *.nathara.ac.id) → TOLAK mutlak.
+ * - host non-lokal lain → TOLAK kecuali flag eksplisit `--allow-remote`
+ *   (dan tetap bukan production/sentral).
+ * Forge sesi (tulis tabel `session` + cookie signing di seed-demo/api.ts)
+ * tidak memiliki jalan ke sentral/prod: penjaga ini + guard pintu-forge di
+ * `createSeedApi` menutupnya dua lapis.
+ */
+function assertSeedAllowed() {
+  // Satu akses env (destructure) agar tetap dalam baseline lint per-file.
+  const { DATABASE_URL: databaseUrl, NODE_ENV: nodeEnv } = process.env;
   if (!databaseUrl) throw new Error("DATABASE_URL is not set");
   const { hostname } = new URL(databaseUrl);
+  if (nodeEnv === "production") {
+    throw new Error(
+      "Refusing to seed demo data with NODE_ENV=production (S-08b). " +
+        "The seed forges session rows: production/sentral is never a target.",
+    );
+  }
+  const isSentral =
+    hostname === "staging-postgres-18" ||
+    hostname.endsWith(".nathara.ac.id") ||
+    hostname === "nathara.ac.id";
+  if (isSentral) {
+    throw new Error(
+      `Refusing to seed demo data into ${hostname} (S-08b): sentral/prod hosts are never seed targets (no override).`,
+    );
+  }
   const isLocal = ["localhost", "127.0.0.1", "::1", "postgres"].includes(
     hostname,
   );
@@ -113,7 +140,7 @@ function isSeeded(metadata: string | null): boolean {
 
 async function main() {
   const startedAt = Date.now();
-  assertLocalDatabase();
+  assertSeedAllowed();
 
   const [lab] = await ownerDb
     .select({ id: organization.id, metadata: organization.metadata })

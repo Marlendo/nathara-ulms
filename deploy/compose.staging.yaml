@@ -53,8 +53,8 @@ services:
       API_URL: ${ULMS_API_URL:?set ULMS_API_URL in ulms-staging.env}
       APP_URL: ${ULMS_APP_URL:?set ULMS_APP_URL in ulms-staging.env}
       PORTAL_APP_URL: ${ULMS_PORTAL_APP_URL:?set ULMS_PORTAL_APP_URL in ulms-staging.env}
-      # Legacy provisioning path (dihapus fase auth): butuh nilai, BUKAN secret SSO.
-      BETTER_AUTH_SECRET: ${ULMS_APP_SECRET:?set ULMS_APP_SECRET in ulms-staging.env}
+      # S-04: secret sesi app (S-08a: BETTER_AUTH_SECRET warisan DILARANG di production).
+      ULMS_APP_SECRET: ${ULMS_APP_SECRET:?set ULMS_APP_SECRET in ulms-staging.env}
       PORTAL_SERVICE_USER_ID: portal-service
       R2_ACCOUNT_ID: ${ULMS_R2_ACCOUNT_ID:?set ULMS_R2_ACCOUNT_ID in ulms-staging.env}
       R2_ACCESS_KEY_ID: ${ULMS_R2_ACCESS_KEY_ID:?set ULMS_R2_ACCESS_KEY_ID in ulms-staging.env}
@@ -113,7 +113,7 @@ services:
       API_URL: ${ULMS_API_URL:?set ULMS_API_URL in ulms-staging.env}
       APP_URL: ${ULMS_APP_URL:?set ULMS_APP_URL in ulms-staging.env}
       PORTAL_APP_URL: ${ULMS_PORTAL_APP_URL:?set ULMS_PORTAL_APP_URL in ulms-staging.env}
-      BETTER_AUTH_SECRET: ${ULMS_APP_SECRET:?set ULMS_APP_SECRET in ulms-staging.env}
+      ULMS_APP_SECRET: ${ULMS_APP_SECRET:?set ULMS_APP_SECRET in ulms-staging.env}
       PORTAL_SERVICE_USER_ID: portal-service
       R2_ACCOUNT_ID: ${ULMS_R2_ACCOUNT_ID:?set ULMS_R2_ACCOUNT_ID in ulms-staging.env}
       R2_ACCESS_KEY_ID: ${ULMS_R2_ACCESS_KEY_ID:?set ULMS_R2_ACCESS_KEY_ID in ulms-staging.env}

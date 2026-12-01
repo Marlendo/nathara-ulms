@@ -6,6 +6,8 @@
  *
  * Sessions are written straight to the `session` table (signed the way Better
  * Auth signs its cookie) and removed again when the seed finishes.
+ * S-08b: forge ini HANYA untuk database lokal (guard di seed-demo.ts +
+ * pintu-forge di createSeedApi menolak production/sentral).
  */
 import { createHmac, randomBytes } from "node:crypto";
 import { systemDb as ownerDb } from "@calibra-facil/db";
@@ -104,6 +106,14 @@ async function parseBody(response: Response): Promise<unknown> {
 }
 
 export async function createSeedApi(): Promise<SeedApi> {
+  // S-08b pintu-forge (F-2, lapis kedua): session-forging tidak pernah jalan
+  // di production/sentral, apa pun yang memanggilnya. runtimeEnv() sudah
+  // membaca process.env (satu-satunya akses env di jalur ini).
+  if (runtimeEnv().NODE_ENV === "production") {
+    throw new Error(
+      "Refusing to forge seed sessions with NODE_ENV=production (S-08b).",
+    );
+  }
   const app = createApiApp();
   const env = runtimeEnv();
   const cookies = new Map<Actor, string>();

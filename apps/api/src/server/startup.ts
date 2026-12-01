@@ -3,6 +3,7 @@ import {
   type ApiConfig,
   type EnvSource,
 } from "@calibra-facil/config";
+import { ConfigError } from "@calibra-facil/config";
 
 // What the Bun entry (src/bun.ts) does with the environment before it serves a
 // request, kept free of Bun APIs so it is testable: assemble the bindings (the
@@ -55,6 +56,35 @@ export function buildApiBootEnv(
     ...localEnv,
     ...processEnv,
   };
+
+  // S-08a (F-1): secret warisan pra-SSO DILARANG di production — fail-closed
+  // ke arah yang benar (refuse-if-present, bukan require). Operator yang masih
+  // menaruhnya di env prod mendapat penolakan eksplisit, bukan boot sukses.
+  if (isProduction) {
+    const legacy = bindings.BETTER_AUTH_SECRET;
+    if (typeof legacy === "string" && legacy.trim() !== "") {
+      throw new ConfigError("api", [
+        {
+          variable: "BETTER_AUTH_SECRET",
+          message:
+            "LEGACY secret warisan pra-SSO DILARANG di production (S-08a): hapus dari environment. Secret sesi app yang berlaku adalah ULMS_APP_SECRET (S-04).",
+        },
+      ]);
+    }
+    const legacySeed = Object.keys(bindings).filter(
+      (key) => key.startsWith("SEED_") && bindings[key] !== undefined,
+    );
+    if (legacySeed.length > 0) {
+      const seedVar = legacySeed[0] ?? "SEED_*";
+      throw new ConfigError("api", [
+        {
+          variable: seedVar,
+          message:
+            "SEED_* DILARANG di production (S-08b): seed/demo hanya untuk database lokal.",
+        },
+      ]);
+    }
+  }
 
   if (!isProduction) {
     for (const [key, fallback] of Object.entries(LOCAL_URL_DEFAULTS)) {

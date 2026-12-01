@@ -66,7 +66,7 @@ function section(
 export function renderApiEnvExample(): string {
   const runtime: RuntimeName = "api";
   const header = [
-    "# Calibra Fácil API — environment variables.",
+    "# Nathara ULMS API — environment variables.",
     "#",
     "# `pnpm setup:dev` copies this file to apps/api/.env (gitignored) and fills the",
     "# empty secrets with random values. The defaults point at the services started",

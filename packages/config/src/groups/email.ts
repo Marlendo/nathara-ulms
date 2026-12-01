@@ -77,7 +77,7 @@ export const emailGroup = defineGroup({
       env: "EMAIL_FROM",
       description:
         'Sender of platform e-mail, e.g. "Laboratório <calibra@example.com>".',
-      example: example.active('"Calibra Fácil <noreply@example.com>"'),
+      example: example.active('"Nathara ULMS <noreply@example.com>"'),
     }),
     emailLogoUrl: text({
       env: "EMAIL_LOGO_URL",

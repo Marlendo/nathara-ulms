@@ -27,7 +27,7 @@ const navSecondary = [
   },
   {
     title: "Documentação",
-    url: "https://calibrafacil.com/docs",
+    url: "https://nathara.ac.id/docs",
     icon: <HugeiconsIcon icon={Book02Icon} />,
   },
 ];

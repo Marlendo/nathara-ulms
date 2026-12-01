@@ -18,7 +18,7 @@ describe('resolvePrewarmUrl', () => {
 
   it('does not prewarm external links', () => {
     expect(
-      resolvePrewarmUrl('https://calibrafacil.com/docs', currentHref),
+      resolvePrewarmUrl('https://nathara.ac.id/docs', currentHref),
     ).toBeNull()
   })
 

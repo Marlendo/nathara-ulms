@@ -15,7 +15,14 @@ export interface Env {
   REMOTE_ADDRESS?: string;
   API_URL: string;
   APP_URL: string;
-  BETTER_AUTH_SECRET: string;
+  /**
+   * LEGACY (S-08a, Model B final): warisan pra-SSO, DILARANG di production
+   * (boot DITOLAK bila terdeteksi — refuse-if-present). Opsional: dev lokal
+   * masih memakainya untuk cookie seed.
+   */
+  BETTER_AUTH_SECRET?: string;
+  /** S-04: secret sesi app, production WAJIB ≥32 karakter. */
+  ULMS_APP_SECRET: string;
   RESEND_FROM_EMAIL?: string;
   EMAIL_FROM?: string;
   /** Platform e-mail: SMTP_* or RESEND_API_KEY (packages/email-sender/src/transport.ts). */
