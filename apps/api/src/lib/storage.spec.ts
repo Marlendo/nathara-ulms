@@ -11,6 +11,7 @@ import {
   r2EnvFromStorageConfig,
   StorageNotConfiguredError,
   generatePresignedUrl,
+  resolveBucketName,
   type R2Env,
 } from "./storage";
 
@@ -92,6 +93,29 @@ describe("r2EnvFromSettings", () => {
     expect(r2EnvFromSettings({ ...settings, accountId: "abc" })).toMatchObject({
       R2_ACCOUNT_ID: "abc",
     });
+  });
+
+  it("single-bucket H-C: media bucket is optional, media resolves to the documents bucket", () => {
+    const resolved = r2EnvFromSettings({
+      accessKeyId: "key",
+      secretAccessKey: "secret",
+      bucketName: "documents",
+      accountId: "abc",
+      mediaBucketName: undefined,
+    });
+    expect(resolved?.R2_MEDIA_BUCKET_NAME).toBeUndefined();
+    if (!resolved) throw new Error("expected a resolved environment");
+    expect(resolveBucketName(resolved, "documents")).toBe("documents");
+    expect(resolveBucketName(resolved, "media")).toBe("documents");
+  });
+
+  it("second media bucket still wins when explicitly configured", () => {
+    const resolved = r2EnvFromSettings({
+      ...settings,
+      accountId: "abc",
+    });
+    if (!resolved) throw new Error("expected a resolved environment");
+    expect(resolveBucketName(resolved, "media")).toBe("media");
   });
 
   it("is null without a way to reach the store, credentials or a bucket", () => {

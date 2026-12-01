@@ -220,34 +220,34 @@ describe("media-bucket keys", () => {
       }),
     ).toEqual({
       bucket: "media",
-      key: `organization-logos/${PART}/1700000000000-uuid-2`,
+      key: `media/organization-logos/${PART}/1700000000000-uuid-2`,
     });
   });
 
   it("member signature", () => {
     expect(memberSignatureKey({ org: ORG, memberId: "mem_1" })).toEqual({
       bucket: "media",
-      key: `signatures/${PART}/mem_1.png`,
+      key: `media/signatures/${PART}/mem_1.png`,
     });
   });
 
   it("avatar (no slug, reconstructable by user id)", () => {
     expect(avatarKey("user_1")).toEqual({
       bucket: "media",
-      key: "avatars/user_1",
+      key: "media/avatars/user_1",
     });
   });
 });
 
 describe("organization logo proxy-url helpers", () => {
-  const key = `organization-logos/${PART}/123-abc`;
+  const key = `media/organization-logos/${PART}/123-abc`;
 
   it("round-trips encode/decode", () => {
     expect(decodeLogoAssetKey(encodeLogoAssetKey(key))).toBe(key);
   });
 
   it("rejects a non-logo key", () => {
-    expect(decodeLogoAssetKey(encodeLogoAssetKey("avatars/user_1"))).toBeNull();
+    expect(decodeLogoAssetKey(encodeLogoAssetKey("media/avatars/user_1"))).toBeNull();
   });
 
   it("builds and parses the proxy url", () => {

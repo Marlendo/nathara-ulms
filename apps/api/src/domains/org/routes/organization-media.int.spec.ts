@@ -264,7 +264,7 @@ describe("organizationMediaRouter -- real DB + real RBAC middleware", () => {
     await setLogo(
       org.orgId,
       "http://localhost/api/organization-media/logo/" +
-        Buffer.from("organization-logos/old/key", "utf8").toString("base64url"),
+        Buffer.from("media/organization-logos/old/key", "utf8").toString("base64url"),
     );
 
     // Upload

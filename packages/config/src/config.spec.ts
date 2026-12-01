@@ -263,7 +263,7 @@ describe("REQ-CFG-1 required in production", () => {
       "R2_ACCESS_KEY_ID",
       "R2_SECRET_ACCESS_KEY",
       "R2_BUCKET_NAME",
-      "R2_MEDIA_BUCKET_NAME",
+      // R2_MEDIA_BUCKET_NAME NOT required fase-1 (single-bucket H-C: slot DITUNDA).
       "SIGNING_MASTER_KEY",
       "INTEGRATIONS_MASTER_KEY",
       "PUBLIC_API_MASTER_KEY",

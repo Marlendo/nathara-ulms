@@ -12,15 +12,17 @@
  * no environment — callers resolve the concrete bucket name from the logical
  * `StorageBucket` (see `resolveBucketName` in `apps/api/src/lib/storage.ts`).
  *
- * Layout overview:
+ * Layout overview (single-bucket H-C: logical `media` lives under the
+ * `media/` prefix of the same bucket; a second physical bucket only if
+ * `R2_MEDIA_BUCKET_NAME` is ever set again):
  *   documents bucket  org/{slug}-{id}/{year}/jobs/{jobId}/issued/{issuedId}/{descriptive}.pdf|.xlsx
  *                     org/{slug}-{id}/{year}/jobs/{jobId}/label.pdf
  *                     org/{slug}-{id}/{year}/{month}/service-orders/{number}/...
  *                     org/{slug}-{id}/standards/{stdId}/certificates/{docId}-{file}
  *                     org/{slug}-{id}/sync-attachments/{entityType}/{entityId}/{file}
- *   media bucket      organization-logos/{slug}-{id}/{ts}-{uuid}
- *                     signatures/{slug}-{id}/{memberId}.png
- *                     avatars/{userId}
+ *   media prefix      media/organization-logos/{slug}-{id}/{ts}-{uuid}
+ *                     media/signatures/{slug}-{id}/{memberId}.png
+ *                     media/avatars/{userId}
  */
 
 import { slugify } from "./text";
@@ -390,8 +392,12 @@ export function syncAttachmentKey(
 }
 
 // ---------------------------------------------------------------------------
-// Key builders — media bucket
+// Key builders — media prefix (single-bucket H-C: `media/...` in the same
+// bucket; NO legacy keys without the prefix — fresh bucket fase-1).
 // ---------------------------------------------------------------------------
+
+/** Single-bucket media prefix (H-C): every media key starts with this. */
+export const MEDIA_KEY_PREFIX = "media/";
 
 export interface OrganizationLogoKeyParams {
   org: OrgRef;
@@ -407,7 +413,7 @@ export function organizationLogoKey(
   const part = orgPartition(params.org);
   return {
     bucket: bucketFor("ORG_LOGO"),
-    key: `${ORGANIZATION_LOGO_KEY_PREFIX}${part}/${params.timestamp}-${params.uniqueId}`,
+    key: `${MEDIA_KEY_PREFIX}${ORGANIZATION_LOGO_KEY_PREFIX}${part}/${params.timestamp}-${params.uniqueId}`,
   };
 }
 
@@ -423,14 +429,14 @@ export function memberSignatureKey(
   const memberId = encodeKeyPart("memberId", params.memberId);
   return {
     bucket: bucketFor("SIGNATURE"),
-    key: `signatures/${part}/${memberId}.png`,
+    key: `${MEDIA_KEY_PREFIX}signatures/${part}/${memberId}.png`,
   };
 }
 
 export function avatarKey(userId: string): StorageObject {
   return {
     bucket: bucketFor("AVATAR"),
-    key: `avatars/${encodeKeyPart("userId", userId)}`,
+    key: `${MEDIA_KEY_PREFIX}avatars/${encodeKeyPart("userId", userId)}`,
   };
 }
 
@@ -448,7 +454,13 @@ export function encodeLogoAssetKey(key: string): string {
 export function decodeLogoAssetKey(encoded: string): string | null {
   try {
     const decoded = Buffer.from(encoded, "base64url").toString("utf8");
-    return decoded.startsWith(ORGANIZATION_LOGO_KEY_PREFIX) ? decoded : null;
+    // Single-bucket H-C: only `media/`-prefixed logo keys are valid (fresh
+    // bucket fase-1, no legacy unprefixed keys accepted).
+    return decoded.startsWith(
+      `${MEDIA_KEY_PREFIX}${ORGANIZATION_LOGO_KEY_PREFIX}`,
+    )
+      ? decoded
+      : null;
   } catch {
     return null;
   }

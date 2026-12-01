@@ -25,8 +25,12 @@ export interface R2Env {
   R2_SECRET_ACCESS_KEY: string;
   /** Documents bucket: regulated lab records (certs, SO docs, standards, sync). */
   R2_BUCKET_NAME: string;
-  /** Media bucket: branding/media (logos, signatures, avatars, template sources). */
-  R2_MEDIA_BUCKET_NAME: string;
+  /**
+   * Media bucket override (second physical bucket). Single-bucket H-C fase-1:
+   * UNSET — media resolves to `R2_BUCKET_NAME` under the `media/` key prefix.
+   * Only set when the second bucket (slot DITUNDA) is ever created.
+   */
+  R2_MEDIA_BUCKET_NAME?: string;
 }
 
 /** The raw settings the object store is configured from (env var names aside). */
@@ -46,9 +50,10 @@ function present(value: string | null | undefined): string | undefined {
 }
 
 /**
- * The one definition of "storage is configured": credentials and both buckets,
- * plus a way to reach the store, which is EITHER a Cloudflare R2 account id OR an
- * S3-compatible endpoint (the self-hosted stack sets only R2_ENDPOINT).
+ * The one definition of "storage is configured": credentials and the documents
+ * bucket, plus a way to reach the store (R2 account id OR S3 endpoint). The
+ * media bucket is OPTIONAL (single-bucket H-C: media lives under `media/` in
+ * the same bucket unless R2_MEDIA_BUCKET_NAME names a second one).
  * Null when any of it is missing.
  */
 export function r2EnvFromSettings(
@@ -64,8 +69,7 @@ export function r2EnvFromSettings(
     (!accountId && !endpoint) ||
     !accessKeyId ||
     !secretAccessKey ||
-    !bucketName ||
-    !mediaBucketName
+    !bucketName
   ) {
     return null;
   }
@@ -78,7 +82,7 @@ export function r2EnvFromSettings(
     R2_ACCESS_KEY_ID: accessKeyId,
     R2_SECRET_ACCESS_KEY: secretAccessKey,
     R2_BUCKET_NAME: bucketName,
-    R2_MEDIA_BUCKET_NAME: mediaBucketName,
+    ...(mediaBucketName ? { R2_MEDIA_BUCKET_NAME: mediaBucketName } : {}),
   };
 }
 
@@ -111,9 +115,14 @@ export function r2EnvForStorageDependentWork(purpose: string): R2Env | null {
   return env;
 }
 
-/** Resolve a logical bucket to its concrete (env-configured) bucket name. */
+/**
+ * Resolve a logical bucket to its concrete bucket name. Single-bucket H-C:
+ * `media` resolves to the same bucket (`R2_BUCKET_NAME`) under the `media/`
+ * key prefix, unless `R2_MEDIA_BUCKET_NAME` names a second physical bucket.
+ */
 export function resolveBucketName(env: R2Env, bucket: StorageBucket): string {
-  return bucket === "media" ? env.R2_MEDIA_BUCKET_NAME : env.R2_BUCKET_NAME;
+  if (bucket === "media") return env.R2_MEDIA_BUCKET_NAME ?? env.R2_BUCKET_NAME;
+  return env.R2_BUCKET_NAME;
 }
 
 /**

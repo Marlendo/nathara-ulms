@@ -880,7 +880,7 @@ export const memberVisualSignature = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     // Storage location
-    r2Key: text("r2_key").notNull(), // "signatures/{org_id}/{member_id}.png"
+    r2Key: text("r2_key").notNull(), // "media/signatures/{org_id}/{member_id}.png"
     contentType: text("content_type").notNull(), // "image/png"
     // Image dimensions
     width: integer("width").notNull(),

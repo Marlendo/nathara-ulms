@@ -138,7 +138,7 @@ async function seedSignature(params: {
   await db.insert(memberVisualSignature).values({
     memberId: params.memberId,
     organizationId: params.organizationId,
-    r2Key: `signatures/${params.organizationId}/${params.memberId}.png`,
+    r2Key: `media/signatures/${params.organizationId}/${params.memberId}.png`,
     contentType: "image/png",
     width: params.width ?? 200,
     height: params.height ?? 100,

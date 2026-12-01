@@ -94,7 +94,7 @@ const LOGO_KEY = organizationLogoKey({
   timestamp: 1_760_000_000_000,
   uniqueId: "logo-1",
 }).key;
-const SIGNATURE_KEY = "signatures/org-a/checker.png";
+const SIGNATURE_KEY = "media/signatures/org-a/checker.png";
 const LOGO_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 const SIGNATURE_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 9, 8, 7]);
 
