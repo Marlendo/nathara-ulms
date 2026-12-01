@@ -36,6 +36,7 @@ import { type Env } from "./runtime-types.js";
 import {
   findJobOrganization,
   generatePdfFromHtml,
+  GotenbergNotConfiguredError,
   withDbClient,
   withOrgDbClient,
 } from "./pdf-render.js";
@@ -577,7 +578,9 @@ export async function processJob(
     return {
       success: false,
       error: errorMessage(error),
-      permanent: error instanceof SigningPolicyError && error.permanent,
+      permanent:
+        (error instanceof SigningPolicyError && error.permanent) ||
+        error instanceof GotenbergNotConfiguredError,
     };
   }
 }

@@ -1,0 +1,177 @@
+# ULMS staging (PROD-efektif di VPS ini) — compose APP SAJA (M-5).
+#
+#   docker compose -f deploy/compose.staging.yaml --env-file \
+#     /home/marlendo/staging/docker/ulms-staging.env up -d --build
+#
+# Infra SENTRAL reuse (DILARANG per-app): cluster `staging-postgres-18`
+# (DB ulms, owner ulms, app ulms_app) + network `staging-shared` sebagai
+# external + R2 prod (bucket nathara-ulms) + gotenberg sentral (M-6/DevOps).
+# Service postgres/s3/mailpit/gotenberg/redis DILARANG di file ini.
+#
+# Secrets HANYA via env-file VPS (chmod 600, TIDAK commit); template kosong:
+# deploy/.env.staging.example. Nilai ULMS_R2_* + ULMS_SMTP_* menunggu
+# DevOps/human (eskalasi M-4/M-5): tanpanya init/api/worker exit non-0
+# dengan pesan eksplisit (S-10: bukan fallback lokal/MinIO).
+name: ulms-staging
+
+services:
+  init:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+    image: ulms-api:staging
+    command: ["bun", "src/cli/init.ts"]
+    # One-shot: migrasi + reference data + portal-service user; never restarted.
+    restart: "no"
+    networks:
+      - shared
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${ULMS_DATABASE_URL:?set ULMS_DATABASE_URL in ulms-staging.env}
+      DATABASE_OWNER_URL: ${ULMS_DATABASE_OWNER_URL:?set ULMS_DATABASE_OWNER_URL in ulms-staging.env}
+      # R2 opsional tahap-1 (bucket operator-managed): init skip + warn bila kosong.
+      R2_ACCOUNT_ID: ${ULMS_R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${ULMS_R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${ULMS_R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET_NAME: ${ULMS_R2_BUCKET_NAME:-nathara-ulms}
+      PORTAL_SERVICE_USER_ID: portal-service
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+    image: ulms-api:staging
+    restart: unless-stopped
+    networks:
+      - shared
+    ports:
+      - "${ULMS_API_HOST_PORT:-3100}:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${ULMS_DATABASE_URL:?set ULMS_DATABASE_URL in ulms-staging.env}
+      DATABASE_RLS_MODE: enforced
+      API_URL: ${ULMS_API_URL:?set ULMS_API_URL in ulms-staging.env}
+      APP_URL: ${ULMS_APP_URL:?set ULMS_APP_URL in ulms-staging.env}
+      PORTAL_APP_URL: ${ULMS_PORTAL_APP_URL:?set ULMS_PORTAL_APP_URL in ulms-staging.env}
+      # Legacy provisioning path (dihapus fase auth): butuh nilai, BUKAN secret SSO.
+      BETTER_AUTH_SECRET: ${ULMS_APP_SECRET:?set ULMS_APP_SECRET in ulms-staging.env}
+      PORTAL_SERVICE_USER_ID: portal-service
+      R2_ACCOUNT_ID: ${ULMS_R2_ACCOUNT_ID:?set ULMS_R2_ACCOUNT_ID in ulms-staging.env}
+      R2_ACCESS_KEY_ID: ${ULMS_R2_ACCESS_KEY_ID:?set ULMS_R2_ACCESS_KEY_ID in ulms-staging.env}
+      R2_SECRET_ACCESS_KEY: ${ULMS_R2_SECRET_ACCESS_KEY:?set ULMS_R2_SECRET_ACCESS_KEY in ulms-staging.env}
+      R2_BUCKET_NAME: ${ULMS_R2_BUCKET_NAME:-nathara-ulms}
+      # Single-bucket H-C: slot media DITUNDA (unset = prefix media/).
+      R2_MEDIA_BUCKET_NAME: ${ULMS_R2_MEDIA_BUCKET_NAME:-}
+      # Gotenberg sentral (M-6/B-7): kosong = PDF FAIL eksplisit S-10, bukan blokir boot.
+      GOTENBERG_URL: ${ULMS_GOTENBERG_URL:-}
+      GOTENBERG_TOKEN: ${ULMS_GOTENBERG_TOKEN:-}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      CRON_SECRET: ${ULMS_CRON_SECRET:?set ULMS_CRON_SECRET in ulms-staging.env}
+      BACKGROUND_JOBS_MODE: queue
+      CRON_SCHEDULER: internal
+      SIGNING_MASTER_KEY: ${ULMS_SIGNING_MASTER_KEY:?set ULMS_SIGNING_MASTER_KEY in ulms-staging.env}
+      SIGNING_MASTER_KEY_ID: ${ULMS_SIGNING_MASTER_KEY_ID:-k1}
+      SIGNING_MASTER_KEY_PREVIOUS: ${ULMS_SIGNING_MASTER_KEY_PREVIOUS:-}
+      INTEGRATIONS_MASTER_KEY: ${ULMS_INTEGRATIONS_MASTER_KEY:?set ULMS_INTEGRATIONS_MASTER_KEY in ulms-staging.env}
+      PUBLIC_API_MASTER_KEY: ${ULMS_PUBLIC_API_MASTER_KEY:?set ULMS_PUBLIC_API_MASTER_KEY in ulms-staging.env}
+      EMAIL_DOMAIN_MASTER_KEY: ${ULMS_EMAIL_DOMAIN_MASTER_KEY:?set ULMS_EMAIL_DOMAIN_MASTER_KEY in ulms-staging.env}
+      QUOTE_APPROVAL_CODE_PEPPER: ${ULMS_QUOTE_APPROVAL_CODE_PEPPER:?set ULMS_QUOTE_APPROVAL_CODE_PEPPER in ulms-staging.env}
+      EMAIL_FROM: ${ULMS_EMAIL_FROM:?set ULMS_EMAIL_FROM in ulms-staging.env}
+      SMTP_HOST: ${ULMS_SMTP_HOST:?set ULMS_SMTP_HOST in ulms-staging.env}
+      SMTP_PORT: ${ULMS_SMTP_PORT:-587}
+      SMTP_SECURE: ${ULMS_SMTP_SECURE:-false}
+      SMTP_USER: ${ULMS_SMTP_USER:-}
+      SMTP_PASSWORD: ${ULMS_SMTP_PASSWORD:-}
+      RESEND_API_KEY: ${ULMS_RESEND_API_KEY:-}
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile.worker
+    image: ulms-worker:staging
+    restart: unless-stopped
+    networks:
+      - shared
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${ULMS_DATABASE_URL:?set ULMS_DATABASE_URL in ulms-staging.env}
+      DATABASE_RLS_MODE: enforced
+      API_URL: ${ULMS_API_URL:?set ULMS_API_URL in ulms-staging.env}
+      APP_URL: ${ULMS_APP_URL:?set ULMS_APP_URL in ulms-staging.env}
+      PORTAL_APP_URL: ${ULMS_PORTAL_APP_URL:?set ULMS_PORTAL_APP_URL in ulms-staging.env}
+      BETTER_AUTH_SECRET: ${ULMS_APP_SECRET:?set ULMS_APP_SECRET in ulms-staging.env}
+      PORTAL_SERVICE_USER_ID: portal-service
+      R2_ACCOUNT_ID: ${ULMS_R2_ACCOUNT_ID:?set ULMS_R2_ACCOUNT_ID in ulms-staging.env}
+      R2_ACCESS_KEY_ID: ${ULMS_R2_ACCESS_KEY_ID:?set ULMS_R2_ACCESS_KEY_ID in ulms-staging.env}
+      R2_SECRET_ACCESS_KEY: ${ULMS_R2_SECRET_ACCESS_KEY:?set ULMS_R2_SECRET_ACCESS_KEY in ulms-staging.env}
+      R2_BUCKET_NAME: ${ULMS_R2_BUCKET_NAME:-nathara-ulms}
+      R2_MEDIA_BUCKET_NAME: ${ULMS_R2_MEDIA_BUCKET_NAME:-}
+      GOTENBERG_URL: ${ULMS_GOTENBERG_URL:-}
+      GOTENBERG_TOKEN: ${ULMS_GOTENBERG_TOKEN:-}
+      CRON_SECRET: ${ULMS_CRON_SECRET:?set ULMS_CRON_SECRET in ulms-staging.env}
+      BACKGROUND_JOBS_MODE: queue
+      CRON_SCHEDULER: internal
+      SIGNING_MASTER_KEY: ${ULMS_SIGNING_MASTER_KEY:?set ULMS_SIGNING_MASTER_KEY in ulms-staging.env}
+      SIGNING_MASTER_KEY_ID: ${ULMS_SIGNING_MASTER_KEY_ID:-k1}
+      SIGNING_MASTER_KEY_PREVIOUS: ${ULMS_SIGNING_MASTER_KEY_PREVIOUS:-}
+      INTEGRATIONS_MASTER_KEY: ${ULMS_INTEGRATIONS_MASTER_KEY:?set ULMS_INTEGRATIONS_MASTER_KEY in ulms-staging.env}
+      PUBLIC_API_MASTER_KEY: ${ULMS_PUBLIC_API_MASTER_KEY:?set ULMS_PUBLIC_API_MASTER_KEY in ulms-staging.env}
+      EMAIL_DOMAIN_MASTER_KEY: ${ULMS_EMAIL_DOMAIN_MASTER_KEY:?set ULMS_EMAIL_DOMAIN_MASTER_KEY in ulms-staging.env}
+      QUOTE_APPROVAL_CODE_PEPPER: ${ULMS_QUOTE_APPROVAL_CODE_PEPPER:?set ULMS_QUOTE_APPROVAL_CODE_PEPPER in ulms-staging.env}
+      EMAIL_FROM: ${ULMS_EMAIL_FROM:?set ULMS_EMAIL_FROM in ulms-staging.env}
+      SMTP_HOST: ${ULMS_SMTP_HOST:?set ULMS_SMTP_HOST in ulms-staging.env}
+      SMTP_PORT: ${ULMS_SMTP_PORT:-587}
+      SMTP_SECURE: ${ULMS_SMTP_SECURE:-false}
+      SMTP_USER: ${ULMS_SMTP_USER:-}
+      SMTP_PASSWORD: ${ULMS_SMTP_PASSWORD:-}
+      RESEND_API_KEY: ${ULMS_RESEND_API_KEY:-}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile.static
+      args:
+        APP_NAME: web
+        VITE_API_URL: ${ULMS_PUBLIC_API_URL:-https://ulms.nathara.ac.id/api}
+    image: ulms-web:staging
+    restart: unless-stopped
+    networks:
+      - shared
+    ports:
+      - "${ULMS_WEB_HOST_PORT:-3101}:8080"
+
+  portal:
+    build:
+      context: ..
+      dockerfile: Dockerfile.static
+      args:
+        APP_NAME: portal
+        VITE_API_URL: ${ULMS_PUBLIC_API_URL:-https://ulms.nathara.ac.id/api}
+    image: ulms-portal:staging
+    restart: unless-stopped
+    networks:
+      - shared
+    ports:
+      - "${ULMS_PORTAL_HOST_PORT:-3102}:8080"
+
+networks:
+  shared:
+    name: staging-shared
+    external: true

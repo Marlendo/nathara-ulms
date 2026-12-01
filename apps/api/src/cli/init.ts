@@ -19,6 +19,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { seedAssetTypes } from "@calibra-facil/db/seed-asset-types";
+import { readStorageConfig } from "@calibra-facil/config";
 import { resolveS3EndpointConfigFromProcess } from "@calibra-facil/shared/storage-endpoint";
 
 import { ensurePortalServiceUser } from "../domains/customers";
@@ -72,23 +73,35 @@ async function main() {
   console.log("  asset types and legal-metrology regulations: up to date");
 
   console.log("Object storage");
-  const { endpoint, region, forcePathStyle } =
-    resolveS3EndpointConfigFromProcess();
-  const s3 = new S3Client({
-    endpoint,
-    region,
-    forcePathStyle,
-    credentials: {
-      accessKeyId: requiredEnv("R2_ACCESS_KEY_ID"),
-      secretAccessKey: requiredEnv("R2_SECRET_ACCESS_KEY"),
-    },
-  });
-  for (const bucket of [
-    requiredEnv("R2_BUCKET_NAME"),
-    requiredEnv("R2_MEDIA_BUCKET_NAME"),
-  ]) {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- two buckets, in order, for readable output.
-    await ensureBucket(s3, bucket);
+  // Concern reader (sanctioned env path): missing credentials = skip jujur,
+  // bukan gagal — bucket R2 operator-managed (H-C single-bucket, media slot
+  // DITUNDA: hanya diperiksa bila R2_MEDIA_BUCKET_NAME terisi).
+  const storage = readStorageConfig();
+  const accessKeyId = storage.accessKeyId?.trim();
+  const secretAccessKey = storage.secretAccessKey?.trim();
+  if (!accessKeyId || !secretAccessKey) {
+    console.warn(
+      "  R2 credentials absent: skipping bucket check (bucket nathara-ulms is operator-managed, H-C single-bucket).",
+    );
+  } else {
+    const { endpoint, region, forcePathStyle } =
+      resolveS3EndpointConfigFromProcess();
+    const s3 = new S3Client({
+      endpoint,
+      region,
+      forcePathStyle,
+      credentials: {
+        accessKeyId,
+        secretAccessKey,
+      },
+    });
+    const buckets = [requiredEnv("R2_BUCKET_NAME")];
+    const mediaBucket = storage.mediaBucketName?.trim();
+    if (mediaBucket) buckets.push(mediaBucket);
+    for (const bucket of buckets) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- at most two buckets, in order, for readable output.
+      await ensureBucket(s3, bucket);
+    }
   }
 
   console.log("Portal service account");

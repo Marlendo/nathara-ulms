@@ -201,9 +201,26 @@ export function withOrgSession<T>(
 }
 
 /** HTML to PDF runs on the Gotenberg Chromium engine; its URL is required. */
+export class GotenbergNotConfiguredError extends Error {
+  /**
+   * Retrying cannot help: the central renderer is not wired yet (M-6/B-7).
+   * The job processor treats this as permanent => REJECTED with this message
+   * as rejection_reason (S-10 copy, fail eksplisit — bukan blokir deploy).
+   */
+  readonly permanent = true;
+  readonly code = "GOTENBERG_NOT_CONFIGURED";
+
+  constructor() {
+    super(
+      "PDF belum tersedia (menunggu layanan pusat): GOTENBERG_URL is not configured.",
+    );
+    this.name = "GotenbergNotConfiguredError";
+  }
+}
+
 function requireGotenbergUrl(env: Env): string {
   if (!env.GOTENBERG_URL) {
-    throw new Error("GOTENBERG_URL is required for HTML to PDF conversion.");
+    throw new GotenbergNotConfiguredError();
   }
   // Tolerate scheme-less values (fetch() rejects them with the opaque
   // "fetch() URL is invalid"): default to https.
