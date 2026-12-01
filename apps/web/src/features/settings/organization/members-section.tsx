@@ -11,8 +11,8 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
-import { labAuthClient } from '@calibra-facil/auth/client'
-import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+import { ssoAuthClient } from '@/lib/sso-session'
+import { translateAuthErrorMessage } from '@/lib/sso-session'
 import { calibraApi } from '@/utils/api'
 import {
   useOrganizationInvitationsData,
@@ -141,7 +141,7 @@ export function OrganizationMembersSection({
 
     setIsInviting(true)
     try {
-      const result = await labAuthClient.organization.inviteMember({
+      const result = await ssoAuthClient.organization.inviteMember({
         email: inviteEmail.trim(),
         role: inviteRole,
         organizationId: activeOrg.id,
@@ -174,7 +174,7 @@ export function OrganizationMembersSection({
 
     setIsRemoving(true)
     try {
-      const result = await labAuthClient.organization.removeMember({
+      const result = await ssoAuthClient.organization.removeMember({
         memberIdOrEmail: memberToRemove.user.email,
         organizationId: activeOrg.id,
       })
@@ -223,7 +223,7 @@ export function OrganizationMembersSection({
   const handleCancelInvitation = async (invitationId: string) => {
     setCancellingInvitation(invitationId)
     try {
-      const result = await labAuthClient.organization.cancelInvitation({
+      const result = await ssoAuthClient.organization.cancelInvitation({
         invitationId,
       })
       if (result.error) {

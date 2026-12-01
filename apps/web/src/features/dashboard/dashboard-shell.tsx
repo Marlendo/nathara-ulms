@@ -4,7 +4,7 @@ import {
   useActiveOrganization,
   useListOrganizations,
   useSession,
-} from '@calibra-facil/auth/client'
+} from '@/lib/sso-session'
 
 import { AppSidebar } from '@/features/dashboard/components/app-sidebar'
 import { CommandPalette } from '@/features/command-palette/command-palette'

@@ -35,7 +35,7 @@ const store = {
   },
 };
 
-vi.mock("@calibra-facil/auth/client", () => ({
+vi.mock("@/lib/sso-session", () => ({
   usePortalListOrganizations: () => ({ data: orgs, isPending: false }),
   usePortalActiveOrganization: () => {
     const id = useSyncExternalStore(store.subscribe, store.get);
@@ -81,7 +81,7 @@ vi.mock("@/lib/runtime-env", () => ({
   getWebAppUrl: () => "http://localhost:5173",
 }));
 
-import { portalOrganization } from "@calibra-facil/auth/client";
+import { portalOrganization } from "@/lib/sso-session";
 import { PORTAL_ORG_KEY } from "@calibra-facil/shared/client-storage-keys";
 import { useOverview } from "@/features/dashboard/queries";
 import { SidebarProvider } from "@calibra-facil/ui/sidebar";

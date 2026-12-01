@@ -23,7 +23,7 @@ vi.mock('@tanstack/react-router', () => ({
   useLocation: () => ({ pathname: '/dashboard/jobs/example' }),
   useNavigate: () => mocks.navigate,
 }))
-vi.mock('@calibra-facil/auth/client', () => ({
+vi.mock('@/lib/sso-session', () => ({
   signOut: vi.fn(),
   organization: { setActive: mocks.setActive },
   useActiveOrganization: () => ({ data: { id: 'one' } }),

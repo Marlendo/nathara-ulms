@@ -1,4 +1,4 @@
-import { useSession } from '@calibra-facil/auth/client'
+import { useSession } from '@/lib/sso-session'
 
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import type { ExecutionDraftOwner } from '@/features/jobs/execution-draft'

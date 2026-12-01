@@ -1,4 +1,4 @@
-import type { useActiveOrganization } from '@calibra-facil/auth/client'
+import type { useActiveOrganization } from '@/lib/sso-session'
 
 /**
  * The active organization as the settings sections read it: the Better Auth

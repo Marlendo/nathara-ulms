@@ -10,7 +10,7 @@ import {
   portalOrganization,
   usePortalActiveOrganization,
   usePortalListOrganizations,
-} from "@calibra-facil/auth/client";
+} from "@/lib/sso-session";
 
 import {
   DropdownMenu,

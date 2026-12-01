@@ -2,12 +2,12 @@ import { Navigate, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  portalAuthClient,
+  ssoPortalClient,
   portalSignOut,
   usePortalActiveOrganization,
   usePortalSession,
-} from "@calibra-facil/auth/client";
-import { translateAuthErrorMessage } from "@calibra-facil/auth/error-messages";
+} from "@/lib/sso-session";
+import { translateAuthErrorMessage } from "@/lib/sso-session";
 import { toast } from "sonner";
 import { PortalSidebar } from "@/features/shell/portal-sidebar";
 import { PortalHeader } from "@/features/shell/portal-header";
@@ -51,7 +51,7 @@ function CompleteProfilePrompt() {
     setSubmitting(true);
 
     try {
-      const result = await portalAuthClient.updateUser({ name: trimmedName });
+      const result = await ssoPortalClient.updateUser({ name: trimmedName });
 
       if (result.error) {
         throw new Error(

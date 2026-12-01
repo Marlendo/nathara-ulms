@@ -35,7 +35,7 @@ vi.mock('@tanstack/react-router', () => ({
     ]),
 }))
 
-vi.mock('@calibra-facil/auth/client', () => ({
+vi.mock('@/lib/sso-session', () => ({
   organization: {
     setActive: authMocks.setActive,
   },

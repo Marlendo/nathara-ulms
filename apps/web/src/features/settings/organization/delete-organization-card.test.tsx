@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/utils/api', () => ({
   calibraApi: { organizationLifecycle: { softDelete: mocks.softDelete } },
 }))
-vi.mock('@calibra-facil/auth/client', () => ({ signOut: mocks.signOut }))
+vi.mock('@/lib/sso-session', () => ({ signOut: mocks.signOut }))
 vi.mock('sonner', () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }))

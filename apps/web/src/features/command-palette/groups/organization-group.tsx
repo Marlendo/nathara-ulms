@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
   useActiveOrganization,
   useListOrganizations,
-} from '@calibra-facil/auth/client'
+} from '@/lib/sso-session'
 import {
   CommandEmpty,
   CommandGroup,

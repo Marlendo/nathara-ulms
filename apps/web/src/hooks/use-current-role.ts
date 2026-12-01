@@ -3,7 +3,7 @@ import {
   checkRolePermission,
   useActiveOrganization,
   useSession,
-} from '@calibra-facil/auth/client'
+} from '@/lib/sso-session'
 
 type MembersSource = {
   members?: Array<{ userId?: string | null; role?: string | null }> | null

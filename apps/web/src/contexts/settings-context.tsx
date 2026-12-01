@@ -7,8 +7,8 @@ import {
   useState,
 } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { labAuthClient, useSession } from '@calibra-facil/auth/client'
-import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+import { ssoAuthClient, useSession } from '@/lib/sso-session'
+import { translateAuthErrorMessage } from '@/lib/sso-session'
 
 import { calibraApi } from '@/utils/api'
 import { accountKeys } from '@/features/settings/keys'
@@ -87,7 +87,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const sessionsQuery = useQuery({
     queryKey: accountKeys.sessions,
     queryFn: async (): Promise<Array<SessionInfo>> => {
-      const result = await labAuthClient.listSessions()
+      const result = await ssoAuthClient.listSessions()
       return (result.data ?? []).map((s) => ({
         id: s.id,
         expiresAt: new Date(s.expiresAt),
@@ -111,7 +111,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setIsUpdating(true)
       setError(null)
       try {
-        const result = await labAuthClient.updateUser(data)
+        const result = await ssoAuthClient.updateUser(data)
         if (result.error) {
           throw new Error(
             translateAuthErrorMessage(
@@ -163,7 +163,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setIsUpdating(true)
     setError(null)
     try {
-      const result = await labAuthClient.revokeOtherSessions()
+      const result = await ssoAuthClient.revokeOtherSessions()
       if (result.error) {
         throw new Error(
           translateAuthErrorMessage(
@@ -188,7 +188,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setIsUpdating(true)
     setError(null)
     try {
-      const result = await labAuthClient.revokeSessions()
+      const result = await ssoAuthClient.revokeSessions()
       if (result.error) {
         throw new Error(
           translateAuthErrorMessage(
@@ -217,7 +217,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
             id: sessionData.user.id,
             name: sessionData.user.name,
             email: sessionData.user.email,
-            emailVerified: sessionData.user.emailVerified,
+            emailVerified: sessionData.user.emailVerified ?? false,
             image: sessionData.user.image ?? null,
           }
         : null,

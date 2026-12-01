@@ -1,6 +1,6 @@
 import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { ReactNode } from 'react'
-import { checkRolePermission } from '@calibra-facil/auth/client'
+import { checkRolePermission } from '@/lib/sso-session'
 import type { PermissionCheck, RoleName } from '@calibra-facil/auth/access'
 
 // =============================================================================

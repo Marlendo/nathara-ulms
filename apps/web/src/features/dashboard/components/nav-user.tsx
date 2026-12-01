@@ -10,7 +10,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useTheme } from 'next-themes'
 
-import { signOut, useSession } from '@calibra-facil/auth/client'
+import { signOut, useSession } from '@/lib/sso-session'
 import { useQueryClient } from '@tanstack/react-query'
 import { resolveSignOutWarning } from '@/runtime/sign-out-warning'
 import { useSyncStatus } from '@/runtime/sync-status'

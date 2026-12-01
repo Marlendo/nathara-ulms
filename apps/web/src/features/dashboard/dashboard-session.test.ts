@@ -23,8 +23,8 @@ async function loadDashboardSession(options: {
   const hasDesktopSession = vi.fn(async () => options.hasDesktopSession ?? true)
 
   vi.doMock('@tanstack/react-router', () => ({ redirect }))
-  vi.doMock('@calibra-facil/auth/client', () => ({
-    labAuthClient: { getSession },
+  vi.doMock('@/lib/sso-session', () => ({
+    ssoAuthClient: { getSession },
   }))
   vi.doMock('@/runtime/desktop-auth', () => ({ hasDesktopSession }))
   vi.doMock('@/runtime/desktop', () => ({

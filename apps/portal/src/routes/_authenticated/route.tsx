@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import {
   getPortalSession,
   portalOrganization,
-} from "@calibra-facil/auth/client";
+} from "@/lib/sso-session";
 import { sanitizePortalRedirect } from "@/lib/auth-redirect";
 import { readSessionWithRetry } from "@calibra-facil/shared/session-retry";
 import {

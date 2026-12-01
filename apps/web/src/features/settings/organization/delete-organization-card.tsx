@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Delete02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
-import { signOut } from '@calibra-facil/auth/client'
+import { signOut } from '@/lib/sso-session'
 import { calibraApi } from '@/utils/api'
 import { parseSoftDeleteOrganizationForm } from '@/features/settings/organization/delete-organization-form'
 import {

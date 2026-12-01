@@ -1,7 +1,7 @@
 import { Logout01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { portalSignOut, usePortalSession } from "@calibra-facil/auth/client";
+import { portalSignOut, usePortalSession } from "@/lib/sso-session";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import {

@@ -1,9 +1,20 @@
+/**
+ * SSO-MIGRATION L-4 (Model B final): PORTAL SERVICE ACCOUNT — pure-DB.
+ *
+ * NOL impor `@calibra-facil/auth` root / `lab-access` / `auth-emails`
+ * (jalur login lama mati fase-1). Semua operasi = tulis DB langsung:
+ * - ensurePortalServiceUser: insert user service bila belum ada (KEEP),
+ * - createClientOrganizationAsServiceOwner: insert organization CLIENT +
+ *   membership owner service langsung via drizzle (ganti
+ *   `labAuth.api.createOrganization` Better Auth),
+ * - createPortalInvitationAsService: tulis invitation row + LOG (email
+ *   magic-link Better Auth MATI; kirim undangan nyata menunggu kontrak
+ *   TODO-SSO-6 portal dari PM Production),
+ * - enforce/cancel/remove: murni-DB (KEEP, tanpa perubahan perilaku).
+ *
+ * NOL parsing/validasi JWT, NOL sesi, NOL provision via auth.
+ */
 import { readAuthConfig, readOriginsConfig } from "@calibra-facil/config";
-import {
-  createLabAuth,
-  createPortalAuth,
-  provisionOrganization,
-} from "@calibra-facil/auth";
 import {
   INTERNAL_ROLES,
   PORTAL_MANAGEABLE_MEMBER_ROLES,
@@ -19,19 +30,18 @@ import {
   organization,
   user,
 } from "@calibra-facil/db/schema";
-import { and, eq, lt, ne, or, SQL } from "drizzle-orm";
+import { and, eq, lt, ne, or, type SQL } from "drizzle-orm";
 import { getPortalBaseUrlForClientOrganization } from "../org";
 import { portalBaseUrl } from "@calibra-facil/shared/public-urls";
 import { orgDb } from "../../lib/org-db";
 import { PortalServiceAccountError } from "../../lib/portal-service-account-error";
-import { toRecord } from "@calibra-facil/shared/record";
 
 const DEFAULT_INVITATION_EXPIRATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 /**
  * Create the portal service account if it does not exist yet. Client
  * organizations are owned by this user, so the portal cannot work without it;
- * `init` and `create-lab` (src/cli) call this so no install inserts it by hand.
+ * `init` calls this so no install inserts it by hand.
  */
 export async function ensurePortalServiceUser(): Promise<{
   id: string;
@@ -144,67 +154,70 @@ async function sendPortalInvitationEmail(params: {
   inviterName: string;
   inviterEmail: string;
 }) {
+  // SSO-MIGRATION L-4: pengiriman undangan via jalur login lama DIMATIKAN
+  // fase-1. Baris invitation sudah tertulis di DB oleh pemanggil; tautan
+  // klaim dicatat untuk operator sampai kontrak TODO-SSO-6 tiba (saat itu
+  // email SSO portal dikirim via SMTP real, bukan via penyedia login lama).
   const invitationUrl = await getInvitationUrl(
     params.organizationId,
     params.invitationId,
   );
-  const portalOrigin = new URL(invitationUrl).origin;
-  const portalAuth = createPortalAuth();
-
-  await portalAuth.api.signInMagicLink({
-    body: {
-      email: params.recipientEmail,
-      callbackURL: invitationUrl,
-      newUserCallbackURL: invitationUrl,
-      errorCallbackURL: `${portalOrigin}/sign-in?error=magic-link`,
-    },
-    headers: new Headers({
-      origin: portalOrigin,
-    }),
-  });
+  console.warn(
+    `[sso-migration] portal invitation email skipped (SSO_CONTRACT_PENDING): org=${params.organizationId} invite=${params.invitationId} to=${params.recipientEmail} url=${invitationUrl}`,
+  );
 }
 
+/**
+ * Pure-DB CLIENT organization creation owned by the portal service account.
+ * Mengganti `labAuth.api.createOrganization` (jalur login lama, mati fase-1):
+ * insert langsung ke tabel `organization` + membership `owner` service.
+ */
 export async function createClientOrganizationAsServiceOwner(params: {
   name: string;
   slug: string;
-  /** Stored with the organization (better-auth `metadata`). */
+  /** Stored with the organization (`metadata` column, JSON string). */
   metadata?: Record<string, unknown>;
 }) {
   const serviceUser = await getPortalServiceUser();
-  const labAuth = createLabAuth();
 
-  const orgResult = await provisionOrganization({ type: "CLIENT" }, () =>
-    labAuth.api.createOrganization({
-      body: {
-        name: params.name,
-        slug: params.slug,
-        userId: serviceUser.id,
-        keepCurrentActiveOrganization: true,
-        ...(params.metadata ? { metadata: params.metadata } : {}),
-      },
-    }),
-  );
+  // Slug unik: coba slug awal lalu suffix sampai 50x (pola yang sama dengan
+  // provisioning lab lama, tanpa memanggil penyedia login).
+  let resolvedSlug = params.slug;
+  let organizationId: string | null = null;
+  for (let attempt = 1; attempt <= 50; attempt += 1) {
+    const candidate =
+      attempt === 1 ? resolvedSlug : `${params.slug}-${attempt}`;
+    const existing = await db.query.organization.findFirst({
+      where: eq(organization.slug, candidate),
+    });
+    if (existing) continue;
+    resolvedSlug = candidate;
+    organizationId = crypto.randomUUID();
+    await db.insert(organization).values({
+      id: organizationId,
+      name: params.name,
+      slug: resolvedSlug,
+      type: "CLIENT",
+      metadata: params.metadata ? JSON.stringify(params.metadata) : null,
+      createdAt: new Date(),
+    });
+    break;
+  }
 
-  if (!orgResult?.id) {
+  if (!organizationId) {
     throw new PortalServiceAccountError(
-      "Falha ao criar organizacao do cliente",
-      500,
-      "CLIENT_ORG_CREATE_FAILED",
+      "Nao foi possivel gerar um slug disponivel para a organizacao",
+      409,
+      "CLIENT_ORG_SLUG_CONFLICT",
     );
   }
 
-  const orgType = toRecord(orgResult).type;
+  const created = { id: organizationId };
 
-  if (orgType !== "CLIENT") {
-    await db
-      .update(organization)
-      .set({ type: "CLIENT" })
-      .where(eq(organization.id, orgResult.id));
-  }
+  await enforceClientPortalMembershipBoundary(created.id);
 
-  await enforceClientPortalMembershipBoundary(orgResult.id);
-
-  return orgResult;
+  // Bentuk return kompatibel pemanggil lama (`orgResult.id` + `.type`).
+  return { id: created.id, type: "CLIENT" as const };
 }
 
 export async function enforceClientPortalMembershipBoundary(

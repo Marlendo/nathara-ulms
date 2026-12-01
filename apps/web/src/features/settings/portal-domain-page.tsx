@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import type { PortalDomainResponse } from '@calibra-facil/client-runtime'
-import { useActiveOrganization } from '@calibra-facil/auth/client'
+import { useActiveOrganization } from '@/lib/sso-session'
 
 import { calibraApi } from '@/utils/api'
 import { usePortalDomainData } from '@/features/settings/queries'

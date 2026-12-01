@@ -16,7 +16,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { toast } from 'sonner'
 
-import { signOut } from '@calibra-facil/auth/client'
+import { signOut } from '@/lib/sso-session'
 import { CommandGroup, CommandItem } from '@calibra-facil/ui/command'
 import { useCommandPalette } from '../command-context'
 

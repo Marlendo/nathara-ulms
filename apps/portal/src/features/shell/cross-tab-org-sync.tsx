@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { portalOrganization } from "@calibra-facil/auth/client";
+import { portalOrganization } from "@/lib/sso-session";
 import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
 
 import { watchOtherTabOrganization } from "@/lib/portal-org-sync";

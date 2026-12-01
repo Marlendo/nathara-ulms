@@ -3,14 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/auth.ts",
-    "./client": "./src/auth-client.ts",
-    "./lab-access": "./src/lab-access.ts",
-    "./error-messages": "./src/error-messages.ts",
     "./access": "./src/access.ts",
     "./sso": "./src/sso.ts"
   },
-  "description": "",
+  "description": "SSO-MIGRATION L-4: ./auth ./client ./lab-access ./error-messages diarsip ke attic/packages-auth/",
   "scripts": {
     "build": "tsc",
     "check-types": "node ../../scripts/typecheck.mjs --noEmit",

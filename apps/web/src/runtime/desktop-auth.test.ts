@@ -37,8 +37,8 @@ async function loadDesktopAuth(options: {
       },
     },
   }))
-  vi.doMock('@calibra-facil/auth/client', () => ({
-    labAuthClient: {
+  vi.doMock('@/lib/sso-session', () => ({
+    ssoAuthClient: {
       getSession: getCloudSession,
     },
   }))

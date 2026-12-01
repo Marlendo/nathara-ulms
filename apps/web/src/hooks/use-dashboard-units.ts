@@ -2,7 +2,7 @@ import { roleNameFromUnknown } from '@calibra-facil/auth/access'
 import { useCurrentRole } from '@/hooks/use-current-role'
 import { useQuery } from '@tanstack/react-query'
 
-import { useActiveOrganization } from '@calibra-facil/auth/client'
+import { useActiveOrganization } from '@/lib/sso-session'
 import { calibraApi } from '@/utils/api'
 import { isDesktopRuntime } from '@/runtime/desktop'
 import { sessionKeys } from '@/lib/query-keys'
@@ -20,7 +20,7 @@ export function useDashboardUnits() {
   const desktopSessionQuery = useQuery({
     queryKey: sessionKeys.desktopLocalSession,
     enabled: isDesktop,
-    queryFn: () => calibraApi.sync.getSession(),
+    queryFn: () => calibraApi.sync.getSession(), // SSO-MIGRATION: snapshot sesi offline desktop (bukan login)
     staleTime: 30_000,
   })
   const desktopSession = desktopSessionQuery.data?.data ?? null

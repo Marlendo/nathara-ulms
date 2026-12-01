@@ -13,7 +13,7 @@ export function configuredAppUrl(): string | undefined {
 
 /**
  * The lab web app's address, for every link the auth package builds (magic link,
- * verification redirect, invitation, passkey origin). In production a
+ * verification redirect, invitation, credential origin). In production a
  * deployment that sets neither `APP_URL` nor `WEB_URL` fails loudly instead of
  * sending links to localhost.
  */

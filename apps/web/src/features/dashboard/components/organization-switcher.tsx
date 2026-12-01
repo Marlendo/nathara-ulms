@@ -13,7 +13,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import {
   useActiveOrganization,
   useListOrganizations,
-} from '@calibra-facil/auth/client'
+} from '@/lib/sso-session'
 
 import { useDashboardUnits } from '@/hooks/use-dashboard-units'
 import {

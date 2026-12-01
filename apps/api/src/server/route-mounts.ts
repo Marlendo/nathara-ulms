@@ -12,8 +12,6 @@ import {
 } from "../domains/quality/routes";
 import {
   onboardingRouter,
-  invitationsRouter,
-  labSetupRouter,
   organizationLifecycleRouter,
   organizationProfileRouter,
   organizationMediaRouter,
@@ -124,8 +122,9 @@ export function mountApiRoutes(
       })
       .route("/api/customers", customersRouter)
       .route("/api/customer-groups", customerGroupsRouter)
-      .route("/api/invitations", invitationsRouter)
-      .route("/api/lab-setup", labSetupRouter)
+      // SSO-MIGRATION L-2 (Model B final): /api/invitations + /api/lab-setup
+      // NON-MOUNT fase-1 — alur claim token/magic-link/OTP mati sampai kontrak
+      // TODO-SSO-1..5 tiba. File route diarsip ke attic/ (bukan dihapus diam-diam).
       .route("/api/portal", portalRouter)
       .route("/api/portal/notifications", portalNotificationsRouter)
       .route("/api/portal/requests", portalRequestsRouter)

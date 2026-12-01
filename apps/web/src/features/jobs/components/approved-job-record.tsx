@@ -4,7 +4,7 @@ import {
   normalizeAccreditationNumber,
   resolveIssuedAccreditationSeal,
 } from '@calibra-facil/shared'
-import { useActiveOrganization } from '@calibra-facil/auth/client'
+import { useActiveOrganization } from '@/lib/sso-session'
 import {
   buildApprovedJobRecordModel,
   type ApprovedJobRecordData,

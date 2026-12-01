@@ -2,11 +2,11 @@ import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  labAuthClient,
+  ssoAuthClient,
   useActiveOrganization,
   useListOrganizations,
-} from '@calibra-facil/auth/client'
-import { translateAuthErrorMessage } from '@calibra-facil/auth/error-messages'
+} from '@/lib/sso-session'
+import { translateAuthErrorMessage } from '@/lib/sso-session'
 import { BrandLockup } from '@/components/brand'
 import { Button } from '@calibra-facil/ui/button'
 import {
@@ -88,7 +88,7 @@ export function OrganizationOnboardingPage({
           email: optionalFormText(formData.get('email')),
         },
       })
-      labAuthClient.$store.notify('$activeOrgSignal')
+      ssoAuthClient.$store.notify('$activeOrgSignal')
 
       setStoredDashboardOrganizationId(labOrganization.id)
 

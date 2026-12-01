@@ -39,7 +39,7 @@ export type PortalSessionData = {
   session?: unknown;
 };
 
-/** Narrows the untyped `getSession()` payload; anything else is "no session". */
+/** Narrows the untyped session payload; anything else is "no session". */
 export function parsePortalSession(value: unknown): PortalSessionData | null {
   if (!isRecord(value) || !isRecord(value.user)) return null;
   const { id, name } = value.user;

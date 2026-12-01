@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowDown01Icon, ServerStack01Icon } from '@hugeicons/core-free-icons'
 
-import { useActiveOrganization, useSession } from '@calibra-facil/auth/client'
+import { useActiveOrganization, useSession } from '@/lib/sso-session'
 import {
   Card,
   CardDescription,

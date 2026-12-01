@@ -5,7 +5,7 @@ import { DASHBOARD_ORG_KEY } from '@calibra-facil/shared/client-storage-keys'
 
 const setActive = vi.hoisted(() => vi.fn())
 
-vi.mock('@calibra-facil/auth/client', () => ({
+vi.mock('@/lib/sso-session', () => ({
   organization: { setActive },
 }))
 

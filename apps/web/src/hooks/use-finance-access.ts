@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { useActiveOrganization } from '@calibra-facil/auth/client'
+import { useActiveOrganization } from '@/lib/sso-session'
 import { calibraApi } from '@/utils/api'
 import { operation } from '@calibra-facil/client-runtime'
 import { isDesktopRuntime } from '@/runtime/desktop'

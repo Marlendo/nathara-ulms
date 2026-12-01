@@ -1,7 +1,8 @@
 // Public entry of the "org" domain: the only module other domains, cron and cli import.
 // Extend it by adding the name another module needs.
 export { cleanupExpiredAuthRecords } from "./auth-maintenance";
-export { provisionLabAccount } from "./lab-provisioning";
+// SSO-MIGRATION L-4: provisionLabAccount DIARSIP ke attic/api-org/
+// (alur claim lab mati fase-1 sampai kontrak TODO-SSO-1..5).
 export {
   getPortalBaseUrlForClientOrganization,
   resolveLabOrganizationIdByPortalHostname,

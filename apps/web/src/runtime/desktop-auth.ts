@@ -1,4 +1,4 @@
-import { labAuthClient } from '@calibra-facil/auth/client'
+import { ssoAuthClient } from '@/lib/sso-session'
 
 import { calibraApi } from '@/utils/api'
 import { isDesktopRuntime } from '@/runtime/desktop'
@@ -83,7 +83,8 @@ async function hasLocalSessionSnapshot() {
 
 async function readLocalSessionSnapshot() {
   try {
-    const session = await calibraApi.sync.getSession()
+    // SSO-MIGRATION: sync.getSession = snapshot sesi offline desktop (bukan login Better Auth)
+    const session = await calibraApi.sync.getSession() // SSO-MIGRATION: snapshot offline desktop, bukan login
     return Boolean(session.data?.user.id)
   } catch {
     return false
@@ -97,7 +98,7 @@ function resetDesktopSessionCheck() {
 
 async function hasCloudSession() {
   try {
-    const { data } = await labAuthClient.getSession()
+    const { data } = await ssoAuthClient.readAppSession()
     return Boolean(data?.user.id)
   } catch {
     return false

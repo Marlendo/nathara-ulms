@@ -15,7 +15,7 @@ import {
   Target02Icon,
 } from '@hugeicons/core-free-icons'
 
-import { useActiveOrganization } from '@calibra-facil/auth/client'
+import { useActiveOrganization } from '@/lib/sso-session'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import { ChartCalibrations } from '@/features/dashboard/components/chart-calibrations'
 import { Button } from '@calibra-facil/ui/button'

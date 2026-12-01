@@ -2,7 +2,7 @@ import { useCurrentRole, useIsLabManager } from '@/hooks/use-current-role'
 import { Building06Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
-import { useActiveOrganization } from '@calibra-facil/auth/client'
+import { useActiveOrganization } from '@/lib/sso-session'
 import {
   useOrganizationGovernanceMembersData,
   useOrganizationUnitsData,

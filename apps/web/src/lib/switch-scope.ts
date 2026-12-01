@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { organization } from '@calibra-facil/auth/client'
+import { organization } from '@/lib/sso-session'
 
 import { DASHBOARD_ORG_KEY } from '@calibra-facil/shared/client-storage-keys'
 

@@ -5,7 +5,7 @@ import {
   portalSignOut,
   usePortalActiveOrganization,
   usePortalSession,
-} from "@calibra-facil/auth/client";
+} from "@/lib/sso-session";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@calibra-facil/ui/avatar";
 import { Button } from "@calibra-facil/ui/button";

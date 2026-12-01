@@ -3,9 +3,10 @@ import {
   PORTAL_ACCESS_ROLES,
   roles,
 } from "@calibra-facil/auth/access";
+import { ssoRefuseBody } from "@calibra-facil/auth/sso";
+import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
-import { createLabAuth, createPortalAuth } from "@calibra-facil/auth";
 import {
   member as memberTable,
   organization as organizationTable,
@@ -20,7 +21,7 @@ import {
   type UnitGovernanceAccess,
 } from "../lib/units";
 import { orgDb } from "../lib/org-db";
-import { toRecord } from "@calibra-facil/shared/record";
+import { log } from "../lib/logger";
 
 export interface SessionData {
   user: {
@@ -72,8 +73,6 @@ export interface AuthVariables {
   member: MemberData;
   authSource: AuthSource;
   serverTiming?: ServerTimingMetric[];
-  requestLabAuth?: ReturnType<typeof createLabAuth>;
-  requestPortalAuth?: ReturnType<typeof createPortalAuth>;
 }
 
 export interface ServerTimingMetric {
@@ -83,70 +82,19 @@ export interface ServerTimingMetric {
 }
 
 const SERVER_TIMING_KEY = "serverTiming";
-const requestLabAuthCache = new WeakMap<
-  object,
-  ReturnType<typeof createLabAuth>
->();
-const requestPortalAuthCache = new WeakMap<
-  object,
-  ReturnType<typeof createPortalAuth>
->();
 const serverTimingCache = new WeakMap<object, ServerTimingMetric[]>();
 
-function isDate(value: unknown): value is Date {
-  return value instanceof Date;
-}
-
-function isNullableDate(value: unknown): value is Date | null | undefined {
-  return value === null || value === undefined || isDate(value);
-}
-
-function isSessionData(value: unknown): value is SessionData {
-  const sessionData = toRecord(value);
-  const user = toRecord(sessionData.user);
-  const session = toRecord(sessionData.session);
-
-  return (
-    typeof user.id === "string" &&
-    typeof user.name === "string" &&
-    typeof user.email === "string" &&
-    typeof user.emailVerified === "boolean" &&
-    (user.role === undefined ||
-      user.role === null ||
-      typeof user.role === "string") &&
-    (user.banned === undefined ||
-      user.banned === null ||
-      typeof user.banned === "boolean") &&
-    (user.banReason === undefined ||
-      user.banReason === null ||
-      typeof user.banReason === "string") &&
-    isNullableDate(user.banExpires) &&
-    (user.image === undefined ||
-      user.image === null ||
-      typeof user.image === "string") &&
-    isDate(user.createdAt) &&
-    isDate(user.updatedAt) &&
-    typeof session.id === "string" &&
-    typeof session.userId === "string" &&
-    (session.activeOrganizationId === undefined ||
-      session.activeOrganizationId === null ||
-      typeof session.activeOrganizationId === "string") &&
-    isDate(session.expiresAt) &&
-    isDate(session.createdAt) &&
-    isDate(session.updatedAt) &&
-    typeof session.token === "string" &&
-    (session.impersonatedBy === undefined ||
-      session.impersonatedBy === null ||
-      typeof session.impersonatedBy === "string")
-  );
-}
-
-function requireSessionData(value: unknown): SessionData {
-  if (!isSessionData(value)) {
-    throw new HTTPException(401, { message: "Invalid session" });
-  }
-
-  return value;
+/**
+ * SSO-MIGRATION L-1 (Model B final): satu-satunya konteks identitas
+ * request = STUB REFUSE. NOL parsing/validasi JWT, NOL sesi, NOL provision —
+ * setiap middleware auth memanggil ini dan menjawab
+ * `503 { error: { code: "SSO_CONTRACT_PENDING" } }` + audit
+ * `sso.refused_no_contract` sampai kontrak TODO-SSO-1..5 (+TODO-SSO-6
+ * portal) tiba dari PM Production. Fail-closed: tanpa kontrak = tanpa sesi.
+ */
+export function getRequestContext(c: Context): Response {
+  log("warn", "sso.refused_no_contract", { path: c.req.path });
+  return c.json(ssoRefuseBody(), 503);
 }
 
 function isOrgType(value: unknown): value is OrgType {
@@ -155,32 +103,6 @@ function isOrgType(value: unknown): value is OrgType {
 
 function orgTypeFromUnknown(value: unknown): OrgType {
   return isOrgType(value) ? value : "LAB";
-}
-
-function getRequestLabAuth(c: {
-  get: (key: string) => unknown;
-  set: (key: string, value: unknown) => void;
-}) {
-  const existing = requestLabAuthCache.get(c);
-  if (existing) return existing;
-
-  const auth = createLabAuth();
-  requestLabAuthCache.set(c, auth);
-  c.set("requestLabAuth", auth);
-  return auth;
-}
-
-function getRequestPortalAuth(c: {
-  get: (key: string) => unknown;
-  set: (key: string, value: unknown) => void;
-}) {
-  const existing = requestPortalAuthCache.get(c);
-  if (existing) return existing;
-
-  const auth = createPortalAuth();
-  requestPortalAuthCache.set(c, auth);
-  c.set("requestPortalAuth", auth);
-  return auth;
 }
 
 function getServerTimingBuffer(c: {
@@ -356,74 +278,24 @@ export function getGovernanceAccess(
   return getGovernanceAccessFromScope(member);
 }
 
-/** Requires a lab session (dashboard routes); sets `session` in the context. */
+/** Requires a lab session — SSO-MIGRATION L-1: selalu 503 (lihat getRequestContext). */
 export const requireLabAuth = createMiddleware<{ Variables: AuthVariables }>(
-  async (c, next) => {
-    const authStartedAt = performance.now();
-    const labAuth = getRequestLabAuth(c);
-    const session = await labAuth.api.getSession({
-      headers: c.req.raw.headers,
-    });
-
-    if (!session) {
-      throw new HTTPException(401, { message: "Unauthorized" });
-    }
-
-    c.set("session", requireSessionData(session));
-    c.set("authSource", "lab");
-    addServerTiming(c, "auth", authStartedAt, "lab");
-
-    await next();
+  async (c) => {
+    return getRequestContext(c);
   },
 );
 
-/** Requires a portal session (client portal routes); sets `session` in the context. */
+/** Requires a portal session — SSO-MIGRATION L-1: selalu 503 (lihat getRequestContext). */
 export const requirePortalAuth = createMiddleware<{ Variables: AuthVariables }>(
-  async (c, next) => {
-    const portalAuth = getRequestPortalAuth(c);
-    const session = await portalAuth.api.getSession({
-      headers: c.req.raw.headers,
-    });
-
-    if (!session) {
-      throw new HTTPException(401, { message: "Unauthorized" });
-    }
-
-    c.set("session", requireSessionData(session));
-    c.set("authSource", "portal");
-
-    await next();
+  async (c) => {
+    return getRequestContext(c);
   },
 );
 
-/** Requires a lab or portal session (portal tried first); sets `session` in the context. */
+/** Requires a lab or portal session — SSO-MIGRATION L-1: selalu 503 (lihat getRequestContext). */
 export const requireAuth = createMiddleware<{ Variables: AuthVariables }>(
-  async (c, next) => {
-    const portalAuth = getRequestPortalAuth(c);
-
-    // Try portal auth first (portal_session cookie)
-    let authSource: AuthSource = "portal";
-    let session = await portalAuth.api.getSession({
-      headers: c.req.raw.headers,
-    });
-
-    // If no portal session, try lab auth (lab_session cookie)
-    if (!session) {
-      authSource = "lab";
-      const labAuth = getRequestLabAuth(c);
-      session = await labAuth.api.getSession({
-        headers: c.req.raw.headers,
-      });
-    }
-
-    if (!session) {
-      throw new HTTPException(401, { message: "Unauthorized" });
-    }
-
-    c.set("session", requireSessionData(session));
-    c.set("authSource", authSource);
-
-    await next();
+  async (c) => {
+    return getRequestContext(c);
   },
 );
 
@@ -564,42 +436,10 @@ export function requirePermission(permissions: PermissionCheck) {
       return;
     }
 
-    let result: { success?: boolean } | null = null;
-
-    if (authSource === "lab") {
-      const labAuth = getRequestLabAuth(c);
-      result = await labAuth.api.hasPermission({
-        headers: c.req.raw.headers,
-        body: { permissions },
-      });
-    } else if (authSource === "portal") {
-      const portalAuth = getRequestPortalAuth(c);
-      result = await portalAuth.api.hasPermission({
-        headers: c.req.raw.headers,
-        body: { permissions },
-      });
-    } else {
-      // Fallback for legacy/misconfigured middleware chains
-      const labAuth = getRequestLabAuth(c);
-      result = await labAuth.api.hasPermission({
-        headers: c.req.raw.headers,
-        body: { permissions },
-      });
-    }
-
-    if (!result?.success) {
-      throw new HTTPException(403, {
-        message: "Insufficient permissions",
-      });
-    }
-
-    addServerTiming(c, "perm", permStartedAt, authSource);
-
-    try {
-      await next();
-    } finally {
-      applyServerTimingHeader(c);
-    }
+    // SSO-MIGRATION L-1: tanpa sesi tidak ada evaluasi izin jarak jauh —
+    // kontrak SSO pending = refuse (otorisasi lapis-2 lokal di atas tetap
+    // murni via /access dan tidak tersentuh).
+    return getRequestContext(c);
   });
 }
 
