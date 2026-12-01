@@ -72,7 +72,7 @@ function assetPayload(overrides: Partial<AssetDetail> = {}): AssetDetail {
         certificateUrl: null,
         verificationToken: "tok",
         serviceName: "Calibração de Balança Analítica até 220 g",
-        labName: "CalibraFácil",
+        labName: "Nathara ULMS",
       },
     ],
     certificateCount: 6,

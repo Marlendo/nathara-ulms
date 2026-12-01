@@ -55,7 +55,7 @@ describe("portal branding", () => {
     renderProvider(queryClient);
 
     expect((await screen.findByTestId("brand")).textContent).toBe(
-      "CalibraFácil:false",
+      "Nathara ULMS:false",
     );
   });
 
@@ -66,7 +66,7 @@ describe("portal branding", () => {
     renderProvider(queryClient);
 
     expect((await screen.findByTestId("brand")).textContent).toBe(
-      "CalibraFácil:false",
+      "Nathara ULMS:false",
     );
   });
 
@@ -87,7 +87,7 @@ describe("portal branding", () => {
 
     // The default brand renders while the request is still pending.
     renderProvider(queryClient);
-    expect(screen.getByTestId("brand").textContent).toBe("CalibraFácil:false");
+    expect(screen.getByTestId("brand").textContent).toBe("Nathara ULMS:false");
   });
 
   it("REQ-PORTAL-START-013: a late branding answer still white-labels the page once it lands", async () => {

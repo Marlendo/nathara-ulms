@@ -60,7 +60,7 @@ function BrandMark({ alt, className, ...props }: BrandMarkProps) {
 
 // A white-label logo typically already contains the lab name (a wordmark), so
 // pairing it with the name text would duplicate it. In that case render the
-// logo alone; only the CalibraFácil icon mark is paired with the wordmark.
+// logo alone; only the Nathara ULMS icon mark is paired with the wordmark.
 export function BrandLockup({
   className,
   markClassName,

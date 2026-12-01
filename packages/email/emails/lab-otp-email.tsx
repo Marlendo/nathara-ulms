@@ -26,7 +26,7 @@ export function LabOtpEmail({
 }: LabOtpEmailProps) {
   return (
     <EmailLayout
-      previewText="Seu código de acesso ao CalibraFácil"
+      previewText="Seu código de acesso ao Nathara ULMS"
       logoSrc={logoSrc}
       brand={brand}
     >
@@ -35,7 +35,7 @@ export function LabOtpEmail({
 
         <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          Use o código abaixo para entrar no dashboard LAB do CalibraFácil.
+          Use o código abaixo para entrar no dashboard LAB do Nathara ULMS.
         </Paragraph>
 
         <DetailBox>

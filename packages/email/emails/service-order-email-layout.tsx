@@ -56,7 +56,7 @@ export interface ServiceOrderEmailLayoutProps {
   /**
    * White-label brand resolved via getLabEmailBrand(serviceOrder.organizationId).
    * When present and isWhiteLabel=true, the lab company header (name, address,
-   * CNPJ, phone, website, logo) is shown and Calibra Fácil platform branding
+   * CNPJ, phone, website, logo) is shown and Nathara ULMS platform branding
    * is suppressed per REQ-SOEMAIL-006.
    */
   brand?: EmailBrand;
@@ -70,7 +70,7 @@ export interface ServiceOrderEmailLayoutProps {
  *
  * REQ-SOEMAIL-006: renders the company header from EmailBrand (name, address,
  * CNPJ, phone, website, logo). When EmailBrand.isWhiteLabel is set, the
- * Calibra Fácil platform branding is suppressed — EmailLayout already
+ * Nathara ULMS platform branding is suppressed — EmailLayout already
  * implements this via brand.isWhiteLabel; this component is a thin domain
  * wrapper that expresses the service-order intent clearly for callers (B–G).
  */

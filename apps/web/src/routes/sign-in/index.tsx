@@ -20,9 +20,9 @@ export const Route = createFileRoute('/sign-in/')({
   head: () => ({
     meta: [
       {
-        title: 'Entrar | CalibraFácil',
+        title: 'Entrar | Nathara ULMS',
         name: 'description',
-        content: 'Entrar em sua conta CalibraFácil',
+        content: 'Entrar em sua conta Nathara ULMS',
       },
     ],
   }),

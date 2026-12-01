@@ -4,7 +4,7 @@ Database schema and ORM layer using Drizzle ORM with PostgreSQL.
 
 ## Overview
 
-This package provides the database schema definitions and connection management for the Calibra Fácil platform. It uses Drizzle ORM for type-safe database operations.
+This package provides the database schema definitions and connection management for the Nathara ULMS platform. It uses Drizzle ORM for type-safe database operations.
 
 ## Installation
 

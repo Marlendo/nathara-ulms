@@ -112,7 +112,7 @@ describe('ClaimAccountPage', () => {
 
     await waitFor(() => {
       expect(claimMocks.addPasskey).toHaveBeenCalledWith({
-        name: 'CalibraFácil',
+        name: 'Nathara ULMS',
         context: 'setup-token',
       })
     })

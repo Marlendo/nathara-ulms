@@ -38,7 +38,7 @@ export const styles = {
 
 /**
  * Present when the lab sends from its OWN verified domain.
- * With a first-party envelope the "via CalibraFácil" wording is dropped —
+ * With a first-party envelope the "via Nathara ULMS" wording is dropped —
  * it only exists because the default domain is shared.
  */
 export interface EmailBrandSender {
@@ -57,7 +57,7 @@ export interface EmailBrand {
 }
 
 /** The platform name shown when a lab sends without its own brand. */
-const DEFAULT_BRAND_NAME = "CalibraFácil";
+const DEFAULT_BRAND_NAME = "Nathara ULMS";
 
 /** The name an email speaks as: the lab's brand, else the platform's. */
 export function emailBrandName(brand?: EmailBrand): string {
@@ -86,7 +86,7 @@ export function EmailLayout({
   const headerLabel = brand?.isWhiteLabel
     ? brand.sender
       ? ""
-      : "via CalibraFácil"
+      : "via Nathara ULMS"
     : brandName;
   const legalLines = brand?.footerLegalLines?.filter(Boolean) ?? [];
   const contactLines = [
@@ -132,7 +132,7 @@ export function EmailLayout({
                 <Text className="mx-auto mt-0 mb-8 max-w-[320px] font-sans text-[13px] font-[420] leading-[1.5] tracking-[-0.039px] text-fg-3">
                   {brand?.isWhiteLabel
                     ? `Esta mensagem foi enviada por ${brandName}.`
-                    : "CalibraFácil organiza calibrações, documentos e atendimento em um único ambiente operacional."}
+                    : "Nathara ULMS organiza calibrações, documentos e atendimento em um único ambiente operacional."}
                 </Text>
                 {footerLines.length > 0 && (
                   <Text className="mx-auto mt-0 mb-5 max-w-[420px] text-center font-sans text-[11px] font-[420] leading-[1.55] tracking-[-0.033px] text-fg-3">
@@ -143,7 +143,7 @@ export function EmailLayout({
                   © {new Date().getFullYear()} {brandName}. Todos os direitos
                   reservados.
                   {brand?.isWhiteLabel && !brand.sender
-                    ? " Enviado via CalibraFácil."
+                    ? " Enviado via Nathara ULMS."
                     : ""}
                 </Text>
               </Section>

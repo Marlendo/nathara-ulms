@@ -26,12 +26,12 @@ export function PortalMagicLinkEmail({
 }: PortalMagicLinkEmailProps) {
   return (
     <EmailLayout
-      previewText="Acesse o Portal CalibraFácil"
+      previewText="Acesse o Portal Nathara ULMS"
       logoSrc={logoSrc}
       brand={brand}
     >
       <EmailCard logoSrc={logoSrc} brand={brand}>
-        <Title>Acesse o Portal CalibraFácil</Title>
+        <Title>Acesse o Portal Nathara ULMS</Title>
 
         <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>

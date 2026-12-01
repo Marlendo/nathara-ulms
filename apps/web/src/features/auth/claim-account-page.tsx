@@ -136,7 +136,7 @@ export function ClaimAccountPage({ token, error }: ClaimAccountPageProps) {
       // No authenticatorAttachment: let the OS offer every option so platform
       // authenticators AND password managers (1Password, Bitwarden) can register.
       const registration = await labAuthClient.passkey.addPasskey({
-        name: 'CalibraFácil',
+        name: 'Nathara ULMS',
         context: token,
       })
 

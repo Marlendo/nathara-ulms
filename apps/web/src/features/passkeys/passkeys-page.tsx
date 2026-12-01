@@ -157,7 +157,7 @@ export function PasskeysSettingsPage() {
             <Alert>
               <AlertTitle>Passkeys indisponíveis neste navegador</AlertTitle>
               <AlertDescription>
-                Abra o CalibraFácil em um navegador atualizado e em uma conexão
+                Abra o Nathara ULMS em um navegador atualizado e em uma conexão
                 segura (HTTPS) para criar e usar passkeys.
               </AlertDescription>
             </Alert>

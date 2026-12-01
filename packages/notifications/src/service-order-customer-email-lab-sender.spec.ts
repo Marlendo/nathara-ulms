@@ -6,7 +6,7 @@
  * (credential resolution + decryption + fallback) with only the DB and the Resend transport mocked:
  *
  *  - brand.sender present → the email leaves through the LAB's Resend key,
- *    From is first-party ("Lab <os@mail.lab.com.br>", no "via CalibraFácil"),
+ *    From is first-party ("Lab <os@mail.lab.com.br>", no "via Nathara ULMS"),
  *    and the template renders with the sender attached.
  *  - lab key revoked → the SAME call re-renders with the sender STRIPPED
  *    (HTML matches the platform envelope) and resends via the platform key,
@@ -192,7 +192,7 @@ beforeEach(() => {
   resendSendMock.mockReset();
   vi.stubEnv("EMAIL_DOMAIN_MASTER_KEY", MASTER_KEY);
   vi.stubEnv("RESEND_API_KEY", "re_platform_key");
-  vi.stubEnv("RESEND_FROM_EMAIL", "Calibra Fácil <noreply@calibrafacil.com>");
+  vi.stubEnv("RESEND_FROM_EMAIL", "Nathara ULMS <noreply@calibrafacil.com>");
 });
 
 afterEach(() => {
@@ -217,7 +217,7 @@ describe("#584 service-order email white-label envelope", () => {
     expect(resendCtorMock).toHaveBeenCalledWith(LAB_KEY);
     const payload = resendSendMock.mock.calls[0]?.[0];
     expect(payload.from).toBe("Lab A Calibrações <os@mail.lab-a.com.br>");
-    expect(payload.from).not.toContain("via CalibraFácil");
+    expect(payload.from).not.toContain("via Nathara ULMS");
     expect(payload.to).toBe("cliente@empresa.com.br");
     // The variant render kept the sender attached (first-party layout).
     const variantCtx = renderEmail.mock.calls.at(-1)?.[0];
@@ -240,11 +240,11 @@ describe("#584 service-order email white-label envelope", () => {
     expect(resendCtorMock).toHaveBeenNthCalledWith(1, LAB_KEY);
     expect(resendCtorMock).toHaveBeenNthCalledWith(2, "re_platform_key");
 
-    // Platform variant: shared envelope with the "via CalibraFácil" From and
+    // Platform variant: shared envelope with the "via Nathara ULMS" From and
     // a brand re-rendered WITHOUT the sender (HTML matches the envelope).
     const platformPayload = resendSendMock.mock.calls[1]?.[0];
     expect(platformPayload.from).toBe(
-      "Lab A Calibrações via CalibraFácil <noreply@calibrafacil.com>",
+      "Lab A Calibrações via Nathara ULMS <noreply@calibrafacil.com>",
     );
     const fallbackCtx = renderEmail.mock.calls.at(-1)?.[0];
     expect(fallbackCtx?.brand?.sender).toBeUndefined();
@@ -281,7 +281,7 @@ describe("#584 service-order email white-label envelope", () => {
     expect(resendCtorMock).toHaveBeenCalledWith("re_platform_key");
     const payload = resendSendMock.mock.calls[0]?.[0];
     expect(payload.from).toBe(
-      "Lab A Calibrações via CalibraFácil <noreply@calibrafacil.com>",
+      "Lab A Calibrações via Nathara ULMS <noreply@calibrafacil.com>",
     );
   });
 });

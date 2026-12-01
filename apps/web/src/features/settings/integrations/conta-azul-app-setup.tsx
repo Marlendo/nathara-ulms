@@ -107,7 +107,7 @@ export function ContaAzulAppSetup({
         <SetupStep
           number={3}
           title="Cole aqui o Client ID e o Client Secret"
-          description="O portal mostra os dois assim que o aplicativo é criado. O CalibraFácil confere o par com o Conta Azul antes de salvar."
+          description="O portal mostra os dois assim que o aplicativo é criado. O Nathara ULMS confere o par com o Conta Azul antes de salvar."
         >
           <ContaAzulAppForm onSaved={onChanged} />
         </SetupStep>

@@ -12,7 +12,7 @@ test('signs in to the lab with the e-mailed link', async ({ page }) => {
   await page.getByRole('button', { name: 'Receber link de acesso' }).click()
 
   await page.goto(await signInLinkFor(email, since))
-  await page.getByRole('button', { name: 'Entrar no CalibraFácil' }).click()
+  await page.getByRole('button', { name: 'Entrar no Nathara ULMS' }).click()
 
   // A new laboratory may land on onboarding rather than the dashboard.
   await expect(page).not.toHaveURL(/\/(sign-in|magic-link)/)

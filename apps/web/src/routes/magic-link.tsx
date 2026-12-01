@@ -13,7 +13,7 @@ export const Route = createFileRoute('/magic-link')({
       typeof search.callbackURL === 'string' ? search.callbackURL : undefined,
   }),
   head: () => ({
-    meta: [{ title: 'Entrar | CalibraFácil' }],
+    meta: [{ title: 'Entrar | Nathara ULMS' }],
   }),
   component: MagicLinkRoute,
 })

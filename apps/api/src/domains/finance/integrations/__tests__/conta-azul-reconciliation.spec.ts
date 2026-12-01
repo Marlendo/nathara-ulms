@@ -35,7 +35,7 @@ describe("Conta Azul reconciliation helpers", () => {
     expect(extractReceivableTotalItems({ items: [installment] })).toBeNull();
   });
 
-  it("matches Conta Azul installments back to CalibraFácil billing documents", () => {
+  it("matches Conta Azul installments back to Nathara ULMS billing documents", () => {
     expect(
       extractBillingDocumentExternalId({
         id: "installment-1",

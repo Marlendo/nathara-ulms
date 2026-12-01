@@ -117,7 +117,7 @@ const server = Bun.serve({
 });
 
 console.info(
-  `Calibra Facil API listening on http://${server.hostname}:${server.port}`,
+  `Nathara ULMS API listening on http://${server.hostname}:${server.port}`,
 );
 
 // CRON_SCHEDULER=internal runs the cron schedule in this process, for installs

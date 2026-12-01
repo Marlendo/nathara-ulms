@@ -152,7 +152,7 @@ describe("service-order status emails", () => {
 
     it("speaks as the platform without a brand", async () => {
       const text = await renderStatus(status, undefined, true);
-      expect(text).toContain(body.replaceAll("Lab Sigma", "CalibraFácil"));
+      expect(text).toContain(body.replaceAll("Lab Sigma", "Nathara ULMS"));
     });
 
     it("names its requirement and its subject", () => {

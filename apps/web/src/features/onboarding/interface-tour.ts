@@ -7,7 +7,7 @@ import { startTour, type TourStep } from './tour'
  */
 export const INTERFACE_TOUR: TourStep[] = [
   {
-    title: 'Conheça o CalibraFácil',
+    title: 'Conheça o Nathara ULMS',
     description:
       'Um passeio pelas áreas principais em menos de um minuto. Use as setas do teclado para avançar e Esc para sair.',
   },

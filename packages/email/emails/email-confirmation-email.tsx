@@ -26,7 +26,7 @@ export function EmailConfirmationEmail({
 }: EmailConfirmationEmailProps) {
   return (
     <EmailLayout
-      previewText="Confirme seu e-mail no CalibraFácil"
+      previewText="Confirme seu e-mail no Nathara ULMS"
       logoSrc={logoSrc}
       brand={brand}
     >
@@ -35,7 +35,7 @@ export function EmailConfirmationEmail({
 
         <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
-          Para finalizar seu acesso ao CalibraFácil, confirme que este endereço
+          Para finalizar seu acesso ao Nathara ULMS, confirme que este endereço
           de e-mail pertence a você.
         </Paragraph>
 

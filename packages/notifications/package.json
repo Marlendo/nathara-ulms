@@ -6,7 +6,7 @@
     ".": "./src/index.ts",
     "./service": "./src/service.ts"
   },
-  "description": "Notification service for CalibraFacil - handles in-app and email notifications",
+  "description": "Notification service for Nathara ULMS - handles in-app and email notifications",
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc",

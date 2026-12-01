@@ -1,4 +1,4 @@
-// AAGUID → display name for the passkey providers Calibra Fácil officially
+// AAGUID → display name for the passkey providers Nathara ULMS officially
 // supports. Canonical values come from the community registry
 // (passkeydeveloper/passkey-authenticator-aaguids). Apple and Google ship more
 // than one AAGUID, so several keys collapse to one brand. Anything unmapped —

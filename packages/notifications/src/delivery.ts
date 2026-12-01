@@ -177,7 +177,7 @@ export interface SendNotificationOptions {
   actionUrl?: string;
   /** Optional context for specialized email templates */
   emailContext?: EmailContext;
-  /** Lab/customer-facing visual identity. Omit for internal CalibraFácil emails. */
+  /** Lab/customer-facing visual identity. Omit for internal Nathara ULMS emails. */
   emailBrand?: EmailBrand;
 }
 

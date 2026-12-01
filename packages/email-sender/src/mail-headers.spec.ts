@@ -26,17 +26,17 @@ describe("getEmailAddress", () => {
 });
 
 describe("formatFromEmail", () => {
-  const platform = "Calibra Fácil <noreply@x.test>";
+  const platform = "Nathara ULMS <noreply@x.test>";
 
   it("keeps the platform address for a brand that is not white-label", () => {
     expect(formatFromEmail(platform, { name: "Lab" })).toBe(platform);
     expect(formatFromEmail(platform, undefined)).toBe(platform);
   });
 
-  it("shows a white-label brand as `Lab via CalibraFácil` on the platform address", () => {
+  it("shows a white-label brand as `Lab via Nathara ULMS` on the platform address", () => {
     expect(
       formatFromEmail(platform, { name: "Lab\r\nX", isWhiteLabel: true }),
-    ).toBe("Lab X via CalibraFácil <noreply@x.test>");
+    ).toBe("Lab X via Nathara ULMS <noreply@x.test>");
   });
 });
 

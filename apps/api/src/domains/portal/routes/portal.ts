@@ -42,7 +42,7 @@ export const portalRouter = createRouter<{
 // Unauthenticated on purpose: the sign-in page needs the lab's name + logo
 // before a session exists. Resolved from the request Origin via the custom
 // domain (resolvePortalLabScope). Degrades to nulls on the default portal host
-// or an unrecognized domain, so the SPA falls back to CalibraFácil branding.
+// or an unrecognized domain, so the SPA falls back to Nathara ULMS branding.
 // =========================================================================
 mount(portalRouter, PREFIX, portalShellEndpoints.branding, [], async (c) => {
   const portalLabScope = await resolvePortalLabScope(c);

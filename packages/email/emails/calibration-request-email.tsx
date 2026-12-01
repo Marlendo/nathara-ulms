@@ -160,7 +160,7 @@ CalibrationRequestEmail.PreviewProps = {
   type: "submitted",
   requestId: 123,
   customerName: "ACME Laboratórios",
-  labName: "CalibraFácil Metrologia",
+  labName: "Nathara ULMS Metrologia",
   itemCount: 3,
   requestedDueDate: "21/06/2026",
   actionUrl: "https://app.example.com/dashboard/requests/123",

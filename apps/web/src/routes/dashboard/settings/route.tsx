@@ -19,7 +19,7 @@ export const Route = createFileRoute('/dashboard/settings')({
     routeHead('/dashboard/settings', [
       {
         name: 'description',
-        content: 'Configurações da sua conta CalibraFácil',
+        content: 'Configurações da sua conta Nathara ULMS',
       },
     ]),
   component: SettingsLayout,

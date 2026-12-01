@@ -217,7 +217,7 @@ export function AcceptInvitationPage({ id }: { id: string }) {
           <CardTitle>Convite para Organização</CardTitle>
           <CardDescription>
             Você foi convidado para participar de uma organização no
-            CalibraFácil.
+            Nathara ULMS.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

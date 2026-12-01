@@ -5,7 +5,7 @@ export const Route = createFileRoute('/accept-invitation/$id')({
   head: () => ({
     meta: [
       {
-        title: 'Convite para Organização | CalibraFácil',
+        title: 'Convite para Organização | Nathara ULMS',
         name: 'description',
         content: 'Aceitar convite para participar de uma organização',
       },

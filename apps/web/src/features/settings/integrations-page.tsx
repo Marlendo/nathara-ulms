@@ -103,7 +103,7 @@ export function IntegrationsSettingsPage({
             Integrações
           </h2>
           <p className="max-w-prose text-sm text-pretty text-muted-foreground">
-            Conecte o CalibraFácil ao seu ERP financeiro para sincronizar
+            Conecte o Nathara ULMS ao seu ERP financeiro para sincronizar
             pessoas, catálogo, faturamento e fiscal.
           </p>
         </div>

@@ -154,7 +154,7 @@ export const contaAzulDomainGroups = [
       {
         key: 'billingDocuments',
         label: 'Faturamento',
-        description: 'Documentos financeiros do CalibraFácil.',
+        description: 'Documentos financeiros do Nathara ULMS.',
       },
       {
         key: 'receivables',

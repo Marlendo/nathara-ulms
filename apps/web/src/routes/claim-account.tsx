@@ -14,9 +14,9 @@ export const Route = createFileRoute('/claim-account')({
   head: () => ({
     meta: [
       {
-        title: 'Configurar acesso | CalibraFácil',
+        title: 'Configurar acesso | Nathara ULMS',
         name: 'description',
-        content: 'Configurar acesso ao dashboard CalibraFácil',
+        content: 'Configurar acesso ao dashboard Nathara ULMS',
       },
     ],
   }),

@@ -23,7 +23,7 @@ export function applyOriginGuard(app: Hono<{ Bindings: Env }>) {
     if (await crossSiteRequestRefused(c)) {
       return c.json(
         {
-          error: "Esta requisição não veio de uma página do Calibra Fácil.",
+          error: "Esta requisição não veio de uma página do Nathara ULMS.",
           code: "CROSS_SITE_REQUEST_BLOCKED",
         },
         403,

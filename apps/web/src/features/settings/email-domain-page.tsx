@@ -264,7 +264,7 @@ export function EmailDomainSettingsPage() {
           </CardTitle>
           <CardDescription>
             Use um subdomínio dedicado, como certificados.seulaboratorio.com.br.
-            O CalibraFácil configura o serviço de envio e você publica os
+            O Nathara ULMS configura o serviço de envio e você publica os
             registros DNS.
           </CardDescription>
         </CardHeader>

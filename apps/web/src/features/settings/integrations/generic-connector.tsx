@@ -489,12 +489,12 @@ function MappingEditor({
                     <SelectValue>
                       {field.valueMode === 'constant'
                         ? 'Valor constante'
-                        : 'Campo do CalibraFácil'}
+                        : 'Campo do Nathara ULMS'}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="source">
-                      Campo do CalibraFácil
+                      Campo do Nathara ULMS
                     </SelectItem>
                     <SelectItem value="constant">Valor constante</SelectItem>
                   </SelectContent>

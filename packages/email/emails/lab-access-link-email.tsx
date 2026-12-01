@@ -28,7 +28,7 @@ export function LabAccessLinkEmail({
 }: LabAccessLinkEmailProps) {
   return (
     <EmailLayout
-      previewText="Configure seu acesso ao CalibraFácil"
+      previewText="Configure seu acesso ao Nathara ULMS"
       logoSrc={logoSrc}
       brand={brand}
     >
@@ -38,7 +38,7 @@ export function LabAccessLinkEmail({
         <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
           Use o link abaixo para reivindicar seu acesso a {organizationName} no
-          CalibraFácil.
+          Nathara ULMS.
         </Paragraph>
 
         <ActionButton href={accessUrl}>Configurar acesso</ActionButton>

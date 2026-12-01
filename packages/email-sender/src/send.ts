@@ -52,7 +52,7 @@ interface LabSenderContext {
 /**
  * Builds the full Resend payload for one variant:
  *  - `sender` set  → lab variant: from the lab's own domain, brand without the
- *    "via CalibraFácil" wording.
+ *    "via Nathara ULMS" wording.
  *  - `sender` null → platform variant: existing RESEND_FROM_EMAIL formatting.
  * Called again for the platform variant on fallback so the rendered HTML
  * always matches the envelope it is actually sent from.

@@ -204,7 +204,7 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     if (!contatoId) {
       const created = await client.createPessoa({
         ativo: true,
-        nome: "Contrato Teste CalibraFácil",
+        nome: "Contrato Teste Nathara ULMS",
         tipo_pessoa: "Jurídica",
         cnpj: "11222333000181",
         perfis: [{ tipo_perfil: "Cliente" }],
@@ -221,7 +221,7 @@ describe.skipIf(!LIVE)("Conta Azul live contract (sandbox)", () => {
     const event: ContaAzulReceivableEventCreate = {
       data_competencia: today(),
       valor: 1.23,
-      observacao: "Contract test (CalibraFácil) — safe to delete",
+      observacao: "Contract test (Nathara ULMS) — safe to delete",
       descricao: "CF contract test receivable",
       contato: contatoId,
       conta_financeira: accountId,

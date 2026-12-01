@@ -74,7 +74,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
  *
  * Deliberately *not* derived from `navigator.userAgent`: the Electron renderer
  * replaces it with `buildDesktopUserAgent`, whose value carries only
- * Mozilla/CalibraFácil/Chrome/Electron tokens and never `Macintosh`. Sniffing
+ * Mozilla/Nathara ULMS/Chrome/Electron tokens and never `Macintosh`. Sniffing
  * it returned "other" on every macOS build, silently installing Alt+Arrow
  * instead of Cmd+[ / Cmd+].
  */

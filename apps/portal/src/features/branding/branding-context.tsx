@@ -4,12 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
 import { brandingQueryOptions, type PortalBranding } from "./queries";
 
-const DEFAULT_BRAND_NAME = "CalibraFácil";
+const DEFAULT_BRAND_NAME = "Nathara ULMS";
 
 export interface ResolvedBranding {
-  /** Always present — the lab name, or the CalibraFácil default. */
+  /** Always present — the lab name, or the Nathara ULMS default. */
   name: string;
-  /** Lab logo URL, or null to fall back to the CalibraFácil mark. */
+  /** Lab logo URL, or null to fall back to the Nathara ULMS mark. */
   logo: string | null;
   /** True when this host carries a real lab identity (custom domain). */
   isCustom: boolean;

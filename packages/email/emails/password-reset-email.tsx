@@ -26,7 +26,7 @@ export function PasswordResetEmail({
 }: PasswordResetEmailProps) {
   return (
     <EmailLayout
-      previewText="Defina sua senha no CalibraFácil"
+      previewText="Defina sua senha no Nathara ULMS"
       logoSrc={logoSrc}
       brand={brand}
     >
@@ -36,7 +36,7 @@ export function PasswordResetEmail({
         <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
           Recebemos uma solicitação para definir ou redefinir a sua senha no
-          CalibraFácil.
+          Nathara ULMS.
         </Paragraph>
 
         <ActionButton href={resetUrl}>Definir senha</ActionButton>

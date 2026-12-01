@@ -272,7 +272,7 @@ function buildPayableDescription(payload: IntegrationPayablePayload) {
   const documentNumber = optionalTrimmed(payload.documentNumber);
   return documentNumber
     ? `Conta a pagar ${documentNumber}`
-    : "Conta a pagar CalibraFácil";
+    : "Conta a pagar Nathara ULMS";
 }
 
 function buildPayableNote(payload: IntegrationPayablePayload) {

@@ -8,7 +8,7 @@ interface BrandLockupProps extends React.ComponentProps<'div'> {
 }
 
 export function BrandMark({
-  alt = 'CalibraFácil',
+  alt = 'Nathara ULMS',
   className,
   ...props
 }: BrandMarkProps) {
@@ -48,7 +48,7 @@ export function BrandLockup({
       <span
         className={cn('text-lg font-semibold tracking-tight', textClassName)}
       >
-        CalibraFácil
+        Nathara ULMS
       </span>
     </div>
   )

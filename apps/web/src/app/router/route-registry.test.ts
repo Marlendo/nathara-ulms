@@ -29,22 +29,22 @@ describe('dashboard route registry', () => {
       expect(getDashboardRouteTitle('/dashboard/not-a-page')).toBe(undefined)
     })
 
-    it('writes the tab title as "<title> | CalibraFácil"', () => {
+    it('writes the tab title as "<title> | Nathara ULMS"', () => {
       expect(routeHead('/dashboard/visits').meta).toEqual([
-        { title: 'Visitas | CalibraFácil' },
+        { title: 'Visitas | Nathara ULMS' },
       ])
     })
 
     it('lets a route word its tab differently from its crumb', () => {
       expect(getDashboardRouteTitle('/dashboard/assets/$id')).toBe('Ativo')
       expect(routeHead('/dashboard/assets/$id').meta[0]).toEqual({
-        title: 'Detalhes do Ativo | CalibraFácil',
+        title: 'Detalhes do Ativo | Nathara ULMS',
       })
     })
 
     it('adds the section a page belongs to between title and brand', () => {
       expect(routeHead('/dashboard/settings/profile').meta[0]).toEqual({
-        title: 'Perfil | Configurações | CalibraFácil',
+        title: 'Perfil | Configurações | Nathara ULMS',
       })
     })
 
@@ -53,7 +53,7 @@ describe('dashboard route registry', () => {
         { name: 'description', content: 'About settings' },
       ])
       expect(head.meta).toEqual([
-        { title: 'Configurações | CalibraFácil' },
+        { title: 'Configurações | Nathara ULMS' },
         { name: 'description', content: 'About settings' },
       ])
     })
@@ -68,7 +68,7 @@ describe('dashboard route registry', () => {
         'Domínio do portal',
       )
       expect(routeHead('/dashboard/settings/portal-domain').meta[0]).toEqual({
-        title: 'Domínio do portal | Configurações | CalibraFácil',
+        title: 'Domínio do portal | Configurações | Nathara ULMS',
       })
     })
   })

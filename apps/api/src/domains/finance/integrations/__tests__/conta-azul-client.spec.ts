@@ -246,7 +246,7 @@ describe("ContaAzulClient", () => {
       id_categoria: "category-1",
       id_centro_custo: "cost-center-1",
       id_vendedor: "seller-1",
-      observacoes: "Venda originada no CalibraFácil",
+      observacoes: "Venda originada no Nathara ULMS",
       observacoes_pagamento: "Pagamento conforme faturamento",
       itens: [
         {
@@ -382,7 +382,7 @@ describe("ContaAzulClient", () => {
       id_categoria: "category-1",
       id_centro_custo: "cost-center-1",
       id_vendedor: "seller-1",
-      observacoes: "Contrato recorrente CalibraFácil",
+      observacoes: "Contrato recorrente Nathara ULMS",
       termos: {
         tipo_frequencia: "MENSAL" as const,
         tipo_expiracao: "DATA" as const,

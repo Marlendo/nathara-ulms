@@ -47,7 +47,7 @@ export function buildApiBootEnv(
         ...LOCAL_URL_DEFAULTS,
         R2_BUCKET_NAME: "calibrafacil-documents-dev",
         R2_MEDIA_BUCKET_NAME: "calibrafacil-media-dev",
-        RESEND_FROM_EMAIL: "Calibra Facil <noreply@example.com>",
+        RESEND_FROM_EMAIL: "Nathara ULMS <noreply@example.com>",
       };
 
   const bindings: Record<string, unknown> = {

@@ -151,7 +151,7 @@ export function PortalDomainSettingsPage() {
   }
 
   const domain = payload.domain
-  const orgName = activeOrg?.name ?? 'CalibraFácil'
+  const orgName = activeOrg?.name ?? 'Nathara ULMS'
   const orgLogo = activeOrg?.logo ?? null
 
   return (

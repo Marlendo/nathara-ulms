@@ -116,7 +116,7 @@ export function installDesktopBridgeFake({
     },
     async getAppInfo() {
       return {
-        name: 'CalibraFácil',
+        name: 'Nathara ULMS',
         version: 'e2e',
         platform: 'linux',
         arch: 'x64',

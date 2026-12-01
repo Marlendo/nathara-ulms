@@ -14,7 +14,7 @@ const DEFAULT_BRANDING: PortalBranding = { name: null, logo: null };
 /**
  * Public lab identity for the current portal host. Resolved server-side from
  * the request Origin (the custom domain). Never throws — any failure degrades
- * to the CalibraFácil default so the sign-in page always renders.
+ * to the Nathara ULMS default so the sign-in page always renders.
  */
 async function fetchBranding(): Promise<PortalBranding> {
   try {
@@ -48,7 +48,7 @@ export function prefetchBranding(queryClient: QueryClient): Promise<void> {
 
 /**
  * Gives branding a brief head start so a white-labeled host does not flash the
- * CalibraFácil brand, without ever blocking on it: resolves when branding
+ * Nathara ULMS brand, without ever blocking on it: resolves when branding
  * settles, fails, or the wait budget runs out, whichever comes first.
  */
 export async function settleBrandingForFirstPaint(

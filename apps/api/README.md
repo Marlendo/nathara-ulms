@@ -1,6 +1,6 @@
 # @calibra-facil/api
 
-REST API backend for Calibra Fácil, built with Hono and self-hosted (Bun, Docker Compose).
+REST API backend for Nathara ULMS, built with Hono and self-hosted (Bun, Docker Compose).
 
 ## Overview
 

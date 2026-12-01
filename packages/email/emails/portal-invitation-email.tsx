@@ -44,7 +44,7 @@ export function PortalInvitationEmail({
         <Paragraph>Olá, {recipientName},</Paragraph>
         <Paragraph>
           Você recebeu um convite para acessar{" "}
-          <strong>{organizationName}</strong> no Portal CalibraFácil.
+          <strong>{organizationName}</strong> no Portal Nathara ULMS.
         </Paragraph>
         {labName && (
           <Paragraph>
@@ -74,7 +74,7 @@ export function PortalInvitationEmail({
 PortalInvitationEmail.PreviewProps = {
   recipientName: "Ana",
   organizationName: "ACME Laboratórios",
-  labName: "CalibraFácil Metrologia",
+  labName: "Nathara ULMS Metrologia",
   role: "viewer",
   inviteUrl: "https://app.example.com/portal/accept-invite?token=abc",
 } satisfies PortalInvitationEmailProps;

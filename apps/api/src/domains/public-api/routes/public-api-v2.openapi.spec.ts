@@ -9,7 +9,7 @@ describe("buildPublicApiV2OpenApiDocument", () => {
 
     expect(doc.openapi).toBe("3.1.0");
     expect(doc.info).toBeDefined();
-    expect(doc.info.title).toBe("CalibraFácil Public API");
+    expect(doc.info.title).toBe("Nathara ULMS Public API");
     expect(doc.info.version).toBe("2.0.0");
     expect(doc.paths).toBeDefined();
     expect(typeof doc.paths).toBe("object");

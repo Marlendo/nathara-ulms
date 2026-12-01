@@ -2,7 +2,7 @@
  * portal-branding.int.spec.ts: GET /branding against a real Postgres. The sign-in page asks for
  * the laboratory's name and logo before any session exists; the laboratory is learned from the
  * request Origin through its verified, active custom domain. Anything else answers nulls, so the
- * SPA falls back to the CalibraFácil branding.
+ * SPA falls back to the Nathara ULMS branding.
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";

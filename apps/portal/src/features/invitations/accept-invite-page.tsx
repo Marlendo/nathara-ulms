@@ -368,7 +368,7 @@ export function AcceptInvitePage({ token }: { token?: string }) {
           <CardTitle className="text-2xl">Acessar convite</CardTitle>
           <CardDescription>
             Você foi convidado para acessar{" "}
-            <strong>{invitation.organizationName}</strong> no CalibraFácil.
+            <strong>{invitation.organizationName}</strong> no Nathara ULMS.
           </CardDescription>
         </CardHeader>
         <CardContent>

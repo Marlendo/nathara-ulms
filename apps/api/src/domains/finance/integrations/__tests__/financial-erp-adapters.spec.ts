@@ -122,7 +122,7 @@ describe("financial ERP adapters", () => {
           itens: [
             {
               id: "ecommerce-brand-1",
-              descricao: "CalibraFácil",
+              descricao: "Nathara ULMS",
               codigo: "CF",
               status: "ATIVO",
             },
@@ -325,7 +325,7 @@ describe("financial ERP adapters", () => {
       items: [
         {
           id: "ecommerce-brand-1",
-          name: "CalibraFácil",
+          name: "Nathara ULMS",
           code: "CF",
           active: true,
           metadata: {

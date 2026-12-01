@@ -179,10 +179,10 @@ export function buildPublicApiV2OpenApiDocument(origin: string) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "CalibraFácil Public API",
+      title: "Nathara ULMS Public API",
       version: "2.0.0",
       description:
-        "API pública resource-first para integrações e conectores operacionais do CalibraFácil.\n\n" +
+        "API pública resource-first para integrações e conectores operacionais do Nathara ULMS.\n\n" +
         "## Mudanças\n\n" +
         "**2026-10-22: `POST /jobs/{id}/results`** aceita um padrão que a OS já tem salvo e que deixou de ser válido (vencido, inativo ou excluído) e responde `warnings` (`code` `standard_no_longer_valid`, `reason`, `standardIds`, `standardNames`) em vez de perder os dados; " +
         "um padrão novo inválido continua recusado e `POST /jobs/{id}/submit` continua recusando qualquer padrão inválido. " +

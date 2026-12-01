@@ -105,7 +105,7 @@ type RouteDef = {
   navTitle?: string
   /** Tab title, when it is more specific than `title` ("Detalhes do Ativo"). */
   documentTitle?: string
-  /** Appended to the tab title ("Perfil | Configurações | CalibraFácil"). */
+  /** Appended to the tab title ("Perfil | Configurações | Nathara ULMS"). */
   headContext?: string
   /**
    * Sidebar placement. Order is the order of the entries below; a group sits
@@ -556,7 +556,7 @@ export type SettingsNavRouteId = {
     : never
 }[DashboardRouteId]
 
-const BRAND = 'CalibraFácil'
+const BRAND = 'Nathara ULMS'
 
 function isDashboardRouteId(value: string): value is DashboardRouteId {
   return Object.hasOwn(dashboardRoutes, value)
@@ -599,7 +599,7 @@ export function listTitledDashboardRoutes() {
 }
 
 /**
- * `head` for a dashboard route: the tab title, `<title> | CalibraFácil`.
+ * `head` for a dashboard route: the tab title, `<title> | Nathara ULMS`.
  * Extra meta (a description) goes in `extra`.
  */
 export function routeHead(

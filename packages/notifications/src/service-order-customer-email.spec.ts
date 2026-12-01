@@ -424,17 +424,17 @@ describe("REQ-SOEMAIL-006: shared service-order email layout", () => {
     expect(html).toContain("https://acme.com/logo.svg");
   });
 
-  it("suppresses the CalibraFácil platform marketing branding when isWhiteLabel is set", async () => {
+  it("suppresses the Nathara ULMS platform marketing branding when isWhiteLabel is set", async () => {
     const html = await renderToHtml(labBrand);
     // The platform pitch line must NOT appear on a white-label email.
     expect(html).not.toContain(PLATFORM_MARKETING);
     // White-label footer attributes the message to the lab (a minimal
-    // "via CalibraFácil" attribution remains by design across all platform
+    // "via Nathara ULMS" attribution remains by design across all platform
     // emails — see spec REQ-SOEMAIL-006).
     expect(html).toContain("Esta mensagem foi enviada por Acme Metrologia");
   });
 
-  it("falls back to CalibraFácil platform branding when no brand is provided", async () => {
+  it("falls back to Nathara ULMS platform branding when no brand is provided", async () => {
     const html = await renderToHtml(undefined);
     expect(html).toContain(PLATFORM_MARKETING);
   });

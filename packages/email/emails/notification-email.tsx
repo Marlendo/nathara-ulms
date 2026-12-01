@@ -28,7 +28,7 @@ interface NotificationEmailProps {
 
 export function NotificationEmail({
   recipientName = "Usuário",
-  title = "Notificação do CalibraFácil",
+  title = "Notificação do Nathara ULMS",
   message = "Você tem uma nova notificação.",
   actionUrl,
   actionLabel = "Ver detalhes",

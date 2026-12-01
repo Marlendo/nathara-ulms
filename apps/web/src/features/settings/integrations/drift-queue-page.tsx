@@ -84,7 +84,7 @@ function AcknowledgeDialog({ open, linkId, onClose }: AcknowledgeDialogProps) {
         <DialogHeader>
           <DialogTitle>Marcar divergência como resolvida</DialogTitle>
           <DialogDescription>
-            Use quando a divergência foi tratada fora do CalibraFácil e não deve
+            Use quando a divergência foi tratada fora do Nathara ULMS e não deve
             mais aparecer na fila. O motivo fica registrado para auditoria.
           </DialogDescription>
         </DialogHeader>

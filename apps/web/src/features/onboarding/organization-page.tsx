@@ -117,7 +117,7 @@ export function OrganizationOnboardingPage({
               </CardTitle>
               <CardDescription>
                 Revise os dados iniciais da organização provisionada pela equipe
-                CalibraFácil.
+                Nathara ULMS.
               </CardDescription>
             </CardHeader>
             <CardContent>

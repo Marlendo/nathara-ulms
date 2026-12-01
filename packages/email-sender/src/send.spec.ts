@@ -42,7 +42,7 @@ function buildPayloadSpy() {
   return vi.fn((sender: { fromAddress: string } | null) => ({
     from: sender
       ? `Lab <${sender.fromAddress}>`
-      : "Calibra Fácil <noreply@calibrafacil.com>",
+      : "Nathara ULMS <noreply@calibrafacil.com>",
     to: "cliente@empresa.com.br",
     subject: "OS 123",
     html: sender ? "<p>lab</p>" : "<p>platform</p>",
@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 describe("formatLabFromHeader", () => {
-  it("builds a first-party From without 'via CalibraFácil'", () => {
+  it("builds a first-party From without 'via Nathara ULMS'", () => {
     expect(
       formatLabFromHeader("Laboratório Exemplo", "os@mail.laboratorio.example"),
     ).toBe("Laboratório Exemplo <os@mail.laboratorio.example>");

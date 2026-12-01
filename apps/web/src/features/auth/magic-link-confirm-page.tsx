@@ -120,7 +120,7 @@ export function MagicLinkConfirmPage({
             <h1 className="text-xl font-semibold leading-tight">
               {loading
                 ? 'Preparando seu acesso…'
-                : (preview?.name ?? 'Entrar no CalibraFácil')}
+                : (preview?.name ?? 'Entrar no Nathara ULMS')}
             </h1>
             {preview ? (
               <p className="text-sm text-muted-foreground">{preview.email}</p>
@@ -163,7 +163,7 @@ export function MagicLinkConfirmPage({
                 Entrando…
               </>
             ) : (
-              'Entrar no CalibraFácil'
+              'Entrar no Nathara ULMS'
             )}
           </Button>
         </CardContent>

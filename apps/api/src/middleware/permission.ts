@@ -488,7 +488,7 @@ const requireOrganization = createMiddleware<{
   if (memberInfo.orgStatus === "SUSPENDED") {
     throw new HTTPException(403, {
       message:
-        "Conta suspensa. Entre em contato com o suporte da CalibraFácil.",
+        "Conta suspensa. Entre em contato com o suporte da Nathara ULMS.",
     });
   }
 

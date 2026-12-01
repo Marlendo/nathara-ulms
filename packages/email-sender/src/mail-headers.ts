@@ -30,7 +30,7 @@ export function getEmailAddress(value: string): string {
 
 /**
  * From-header for the shared platform envelope: a white-label brand is shown as
- * "Lab via CalibraFácil <platform address>"; anything else is the platform
+ * "Lab via Nathara ULMS <platform address>"; anything else is the platform
  * address untouched.
  */
 export function formatFromEmail(
@@ -38,10 +38,10 @@ export function formatFromEmail(
   brand: MailHeaderBrand | undefined,
 ): string {
   if (!brand?.isWhiteLabel) return fromEmail;
-  return `${sanitizeMailHeader(brand.name)} via CalibraFácil <${getEmailAddress(fromEmail)}>`;
+  return `${sanitizeMailHeader(brand.name)} via Nathara ULMS <${getEmailAddress(fromEmail)}>`;
 }
 
-/** From-header for the lab's own domain — no "via CalibraFácil". */
+/** From-header for the lab's own domain — no "via Nathara ULMS". */
 export function formatLabFromHeader(
   displayName: string,
   fromAddress: string,

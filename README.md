@@ -1,11 +1,11 @@
-# Calibra Fácil
+# Nathara ULMS
 
 Open-source management software for calibration laboratories working under
 **ISO/IEC 17025**: calibration workflow, GUM uncertainty calculations, certificates with
 review/approval and ICP-Brasil digital signatures, a client portal, and a desktop app that
 keeps working offline.
 
-> **Em português:** o Calibra Fácil é um software de código aberto (licença MIT) para
+> **Em português:** o Nathara ULMS é um software de código aberto (licença MIT) para
 > laboratórios de calibração sob a ISO/IEC 17025 e oficinas permissionárias do Inmetro.
 > Cobre o fluxo de calibração, o cálculo de incerteza conforme o GUM, certificados com
 > revisão e aprovação assinados em ICP-Brasil, o portal do cliente e um aplicativo desktop

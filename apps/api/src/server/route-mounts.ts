@@ -91,13 +91,13 @@ export function mountApiRoutes(
     app
       .get("/", (c) =>
         c.json({
-          name: "CalibraFácil API",
+          name: "Nathara ULMS API",
           status: "ok",
         }),
       )
       .get("/api", (c) =>
         c.json({
-          name: "CalibraFácil API",
+          name: "Nathara ULMS API",
           status: "ok",
         }),
       )

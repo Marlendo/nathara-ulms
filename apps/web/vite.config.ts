@@ -60,8 +60,8 @@ export default defineConfig({
       manifest: {
         id: '/',
         lang: 'pt-BR',
-        name: 'CalibraFácil | Software para Laboratórios de Calibração',
-        short_name: 'CalibraFácil',
+        name: 'Nathara ULMS | Software para Laboratórios de Calibração',
+        short_name: 'Nathara ULMS',
         description:
           'Gestão de calibração, cálculo de incerteza conforme GUM e emissão automática de certificados para laboratórios alinhados à ISO/IEC 17025.',
         // The installed app opens on the dashboard; the dashboard guard

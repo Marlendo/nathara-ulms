@@ -51,7 +51,7 @@ publicApiV2DocsRouter.get(
   ...requirePublicApiDocsAccess,
   Scalar({
     url: "/api/public/v2/openapi",
-    pageTitle: "CalibraFácil Public API",
+    pageTitle: "Nathara ULMS Public API",
     theme: "bluePlanet",
     defaultHttpClient: {
       targetKey: "js",
