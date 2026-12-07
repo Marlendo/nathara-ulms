@@ -301,6 +301,51 @@ describe("rate limit (roadmap 2 D1)", () => {
   });
 });
 
+describe("SEC 0005 S-2 — /v1/* ikut terlindungi", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("origin-guard menolak write /v1/* dengan cookie dari origin asing", async () => {
+    const app = new Hono<{ Bindings: Env }>();
+    applyOriginGuard(app);
+    app.all("/v1/*", (c) => c.json({ ok: true }));
+
+    const refused = await request(app, "/v1/jobs", {
+      method: "POST",
+      headers: {
+        cookie: "s=1",
+        origin: "https://evil.example.net",
+        host: "app.example.com",
+      },
+    });
+    const allowed = await request(app, "/v1/jobs", {
+      method: "POST",
+      headers: { cookie: "s=1", "x-api-key": "ck_1" },
+    });
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({
+      code: "CROSS_SITE_REQUEST_BLOCKED",
+    });
+    expect(allowed.status).toBe(200);
+  });
+
+  it("rate-limit menghitung /v1/* dengan jendela yang sama", async () => {
+    vi.stubEnv("API_RATE_LIMIT_PER_MINUTE", "2");
+    const app = new Hono<{ Bindings: Env }>();
+    applyRateLimit(app);
+    app.all("/v1/*", (c) => c.json({ ok: true }));
+
+    const statuses: number[] = [];
+    for (let index = 0; index < 3; index += 1) {
+      statuses.push(
+        (await request(app, "/v1/sesuatu", { method: "GET" })).status,
+      );
+    }
+    expect(statuses).toEqual([200, 200, 429]);
+  });
+});
+
 describe("body limit (roadmap 2 D1)", () => {
   afterEach(() => {
     vi.unstubAllEnvs();

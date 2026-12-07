@@ -43,12 +43,38 @@
 	header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-118SS2s8NjE8iiR1MpULSL9wCFCjV0guMca+5ADrqQg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: {$FILES_URL}; font-src 'self' data:; connect-src 'self' {$FILES_URL}; frame-src 'none'"
 }
 
-# Lab app. Its API calls go to /api on the same address.
+# SATU HOST (PM-ULMS 0002 §9, S-3): {$APP_URL} = https://ulms.nathara.ac.id.
+# Urutan mengikat: handle spesifik DULU, general PALING AKHIR. Handle yang
+# sama juga dipakai blok {$PORTAL_URL} (deployment tiga-alamat upstream) agar
+# perilaku callback/API identik; di staging SATU host, {$PORTAL_URL} TIDAK
+# didefinisikan (portal dilayani di /portal/* oleh blok {$APP_URL}).
+# F-1/F-3: /auth/callback = BFF di api:3000 (bukan SPA), /v1/* = API berversi
+# di api:3000. Query (?code=&state=) bukan bagian dari path-matcher, jadi
+# GET /auth/callback?code=..&state=.. tetap masuk handle @cb.
+# Named matcher dipakai supaya /auth/callback = exact (Caddy path match default
+# memang exact; @cb path /auth/callback = bentuk tegas yang disyaratkan S-1).
+# Matcher bernama WAJIB didefinisikan DI DALAM site block yang memakainya.
+
+# Lab app + portal, satu origin: /api/*, /auth/callback, /v1/* -> api:3000;
+# /portal (dan turunannya) -> portal:8080; sisanya -> web:8080.
 {$APP_URL} {
 	import common
 	import block_cron
+	@cb path /auth/callback
 	handle /api/* {
 		reverse_proxy api:3000
+	}
+	handle @cb {
+		reverse_proxy api:3000
+	}
+	handle /v1/* {
+		reverse_proxy api:3000
+	}
+	@portal path /portal /portal/*
+	handle @portal {
+		header X-Frame-Options "DENY"
+		import csp_portal
+		reverse_proxy portal:8080
 	}
 	handle {
 		header X-Frame-Options "DENY"
@@ -57,11 +83,19 @@
 	}
 }
 
-# Client portal, also with the API under /api.
+# Client portal pada alamat terpisah (konfigurasi upstream). Callback memakai
+# path YANG SAMA /auth/callback — JANGAN path kedua tanpa registrasi sentral.
 {$PORTAL_URL} {
 	import common
 	import block_cron
+	@cb path /auth/callback
 	handle /api/* {
+		reverse_proxy api:3000
+	}
+	handle @cb {
+		reverse_proxy api:3000
+	}
+	handle /v1/* {
 		reverse_proxy api:3000
 	}
 	handle {

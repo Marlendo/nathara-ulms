@@ -1,5 +1,5 @@
 import { readRuntimeConfig } from "@calibra-facil/config";
-import type { Context, Hono } from "hono";
+import type { Context, Hono, MiddlewareHandler } from "hono";
 import { clientIp } from "../lib/client-ip";
 import type { Env } from "./env";
 
@@ -17,6 +17,10 @@ import type { Env } from "./env";
  * out-of-tolerance acknowledgement, service-order access codes) have a stricter
  * limit of their own, per client address.
  *
+ * SEC 0005 S-2: prefix `/v1/*` (API berversi) ikut ter-mount dengan middleware
+ * yang sama seperti `/api/*`. Kredensial yang dihitung untuk `/v1/*` = header
+ * `Authorization: Bearer <JWT>` / `x-api-key`, BUKAN cookie sesi ambient.
+ *
  * The counters live in this process: each API replica counts on its own, so the
  * effective limit is the configured one times the number of replicas. That is the
  * deliberate trade-off for a self-hosted deployment of one or two replicas; a
@@ -25,7 +29,7 @@ import type { Env } from "./env";
 export function applyRateLimit(app: Hono<{ Bindings: Env }>) {
   const limiter = new FixedWindowLimiter();
   const verified = new VerifiedCredentials();
-  app.use("/api/*", async (c, next) => {
+  const limit: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
     const credential = credentialOf(c);
     const proven =
       credential && verified.has(credential.id, Date.now()) ? credential : null;
@@ -45,7 +49,10 @@ export function applyRateLimit(app: Hono<{ Bindings: Env }>) {
     if (credential && wasAuthenticatedBy(c, credential.kind)) {
       verified.add(credential.id, Date.now());
     }
-  });
+  };
+  app.use("/api/*", limit);
+  // S-2: /v1/* masuk ke limiter yang sama (satu process, satu counter).
+  app.use("/v1/*", limit);
 }
 
 const WINDOW_MS = 60_000;

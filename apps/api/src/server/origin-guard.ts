@@ -1,4 +1,4 @@
-import type { Context, Hono } from "hono";
+import type { Context, Hono, MiddlewareHandler } from "hono";
 import { getCorsOrigin } from "./cors";
 import type { Env } from "./env";
 
@@ -19,7 +19,13 @@ import type { Env } from "./env";
  * webhooks and the public endpoints keep working.
  */
 export function applyOriginGuard(app: Hono<{ Bindings: Env }>) {
-  app.use("/api/*", async (c, next) => {
+  // SEC 0005 S-2: /v1/* (API berversi, masuk lewat edge ke api:3000) berada
+  // di root dan TIDAK tercakup mount /api/* lama. Middleware yang SAMA
+  // dipasang pada kedua prefix — bukan duplikasi logika. Kredensial yang
+  // diterima /v1/* = header `Authorization: Bearer <JWT>` (header, BUKAN
+  // cookie ambient); cookie hanya memicu pemeriksaan CSRF sebagai pertahanan
+  // lapis-2. Validasi JWT/mapping tetap ditahan oleh SSO_CONTRACT_PENDING.
+  const guard: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
     if (await crossSiteRequestRefused(c)) {
       return c.json(
         {
@@ -30,7 +36,9 @@ export function applyOriginGuard(app: Hono<{ Bindings: Env }>) {
       );
     }
     await next();
-  });
+  };
+  app.use("/api/*", guard);
+  app.use("/v1/*", guard);
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
