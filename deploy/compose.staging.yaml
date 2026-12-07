@@ -84,6 +84,21 @@ services:
       SMTP_USER: ${ULMS_SMTP_USER:-}
       SMTP_PASSWORD: ${ULMS_SMTP_PASSWORD:-}
       RESEND_API_KEY: ${ULMS_RESEND_API_KEY:-}
+      # F-5 passthrough slot SSO/Redis dari file VPS 600 (B-1 belum tiba).
+      # Kosong = auth stub 503 SSO_CONTRACT_PENDING + flow-store memori
+      # fail-closed (S-4). JANGAN isi/tebak nilai di compose atau repo.
+      ULMS_SSO_BASE: ${ULMS_SSO_BASE:-}
+      ULMS_SSO_CLIENT_ID: ${ULMS_SSO_CLIENT_ID:-}
+      ULMS_SSO_REDIRECT_URI: ${ULMS_SSO_REDIRECT_URI:-}
+      ULMS_SSO_KID_PIN: ${ULMS_SSO_KID_PIN:-}
+      ULMS_SSO_AUTHORIZE_PATH: ${ULMS_SSO_AUTHORIZE_PATH:-}
+      ULMS_SSO_TOKEN_URL: ${ULMS_SSO_TOKEN_URL:-}
+      ULMS_SSO_JWKS_URL: ${ULMS_SSO_JWKS_URL:-}
+      ULMS_SSO_ISS: ${ULMS_SSO_ISS:-}
+      ULMS_JWKS_TTL_MS: ${ULMS_JWKS_TTL_MS:-}
+      ULMS_CLOCK_SKEW_S: ${ULMS_CLOCK_SKEW_S:-}
+      ULMS_SUPABASE_ANON_KEY: ${ULMS_SUPABASE_ANON_KEY:-}
+      ULMS_REDIS_URL: ${ULMS_REDIS_URL:-}
     healthcheck:
       test:
         - CMD
@@ -139,6 +154,20 @@ services:
       SMTP_USER: ${ULMS_SMTP_USER:-}
       SMTP_PASSWORD: ${ULMS_SMTP_PASSWORD:-}
       RESEND_API_KEY: ${ULMS_RESEND_API_KEY:-}
+      # F-5 passthrough slot SSO/Redis (sama dengan api; B-1 belum tiba).
+      # Kosong = fail-closed. ULMS_SUPABASE_JWT_AUD sengaja TIDAK dilewatkan (D-1).
+      ULMS_SSO_BASE: ${ULMS_SSO_BASE:-}
+      ULMS_SSO_CLIENT_ID: ${ULMS_SSO_CLIENT_ID:-}
+      ULMS_SSO_REDIRECT_URI: ${ULMS_SSO_REDIRECT_URI:-}
+      ULMS_SSO_KID_PIN: ${ULMS_SSO_KID_PIN:-}
+      ULMS_SSO_AUTHORIZE_PATH: ${ULMS_SSO_AUTHORIZE_PATH:-}
+      ULMS_SSO_TOKEN_URL: ${ULMS_SSO_TOKEN_URL:-}
+      ULMS_SSO_JWKS_URL: ${ULMS_SSO_JWKS_URL:-}
+      ULMS_SSO_ISS: ${ULMS_SSO_ISS:-}
+      ULMS_JWKS_TTL_MS: ${ULMS_JWKS_TTL_MS:-}
+      ULMS_CLOCK_SKEW_S: ${ULMS_CLOCK_SKEW_S:-}
+      ULMS_SUPABASE_ANON_KEY: ${ULMS_SUPABASE_ANON_KEY:-}
+      ULMS_REDIS_URL: ${ULMS_REDIS_URL:-}
     depends_on:
       init:
         condition: service_completed_successfully

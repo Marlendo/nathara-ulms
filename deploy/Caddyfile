@@ -43,19 +43,23 @@
 	header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-118SS2s8NjE8iiR1MpULSL9wCFCjV0guMca+5ADrqQg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: {$FILES_URL}; font-src 'self' data:; connect-src 'self' {$FILES_URL}; frame-src 'none'"
 }
 
-# SATU HOST (PM-ULMS 0002 §9, S-3): {$APP_URL} = https://ulms.nathara.ac.id.
-# Urutan mengikat: handle spesifik DULU, general PALING AKHIR. Handle yang
-# sama juga dipakai blok {$PORTAL_URL} (deployment tiga-alamat upstream) agar
-# perilaku callback/API identik; di staging SATU host, {$PORTAL_URL} TIDAK
-# didefinisikan (portal dilayani di /portal/* oleh blok {$APP_URL}).
-# F-1/F-3: /auth/callback = BFF di api:3000 (bukan SPA), /v1/* = API berversi
-# di api:3000. Query (?code=&state=) bukan bagian dari path-matcher, jadi
-# GET /auth/callback?code=..&state=.. tetap masuk handle @cb.
+# SATU HOST (PM-ULMS 0002 §9, S-3, sec_ulms_0006 F-1): hanya blok {$APP_URL}
+# = https://ulms.nathara.ac.id. Blok site kedua {$PORTAL_URL} DIHAPUS untuk
+# staging satu-host (env Caddy PORTAL_URL tidak pernah didefinisikan → adapt
+# gagal). Portal dilayani di /portal/* oleh blok {$APP_URL} ini.
+# Urutan mengikat: handle spesifik DULU, general PALING AKHIR.
+# F-1/F-3: /auth/callback = BFF di api:3000 (bukan SPA), /v1 DAN /v1/* = API
+# berversi di api:3000. Query (?code=&state=) bukan bagian dari path-matcher,
+# jadi GET /auth/callback?code=..&state=.. tetap masuk handle @cb.
 # Named matcher dipakai supaya /auth/callback = exact (Caddy path match default
 # memang exact; @cb path /auth/callback = bentuk tegas yang disyaratkan S-1).
 # Matcher bernama WAJIB didefinisikan DI DALAM site block yang memakainya.
+# F-2: @portal memakai handle_path (prefix /portal di-strip sebelum proxy).
+# Pasangan DEV WAJIB: createRouter({ basepath: "/portal" }) + Vite base
+# "/portal/" — tanpa itu browser meminta /assets/... ke web. Portal tetap
+# non-aktif (TODO-SSO-6) sampai tiket terpisah selesai.
 
-# Lab app + portal, satu origin: /api/*, /auth/callback, /v1/* -> api:3000;
+# Lab app + portal, satu origin: /api/*, /auth/callback, /v1, /v1/* -> api:3000;
 # /portal (dan turunannya) -> portal:8080; sisanya -> web:8080.
 {$APP_URL} {
 	import common
@@ -67,11 +71,12 @@
 	handle @cb {
 		reverse_proxy api:3000
 	}
-	handle /v1/* {
+	@v1 path /v1 /v1/*
+	handle @v1 {
 		reverse_proxy api:3000
 	}
 	@portal path /portal /portal/*
-	handle @portal {
+	handle_path @portal {
 		header X-Frame-Options "DENY"
 		import csp_portal
 		reverse_proxy portal:8080
@@ -80,28 +85,6 @@
 		header X-Frame-Options "DENY"
 		import csp_web
 		reverse_proxy web:8080
-	}
-}
-
-# Client portal pada alamat terpisah (konfigurasi upstream). Callback memakai
-# path YANG SAMA /auth/callback — JANGAN path kedua tanpa registrasi sentral.
-{$PORTAL_URL} {
-	import common
-	import block_cron
-	@cb path /auth/callback
-	handle /api/* {
-		reverse_proxy api:3000
-	}
-	handle @cb {
-		reverse_proxy api:3000
-	}
-	handle /v1/* {
-		reverse_proxy api:3000
-	}
-	handle {
-		header X-Frame-Options "DENY"
-		import csp_portal
-		reverse_proxy portal:8080
 	}
 }
 
