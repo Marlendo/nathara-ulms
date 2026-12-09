@@ -24,6 +24,11 @@ import {
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
 import {
+  isRateLimitedError,
+  RATE_LIMIT_MESSAGE,
+  useDebouncedSearch,
+} from '@/lib/anti-throttle'
+import {
   CUSTOMERS_LIST_LIMIT,
   useCustomersListData,
 } from '@/features/customers/queries'
@@ -47,12 +52,15 @@ export function ClientsPage({
   )
   const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1))
 
-  const { data, isLoading, error } = useCustomersListData({
+  // SIMRS (f): debounce + query key stabil → satu request per pencarian,
+  // bukan per ketikan; `enabled` menahan saat org berganti/input belum settle.
+  const debouncedSearch = useDebouncedSearch(search)
+  const { data, isLoading, error, refetch } = useCustomersListData({
     activeOrganizationId,
-    enabled: !isContextSwitching,
+    enabled: !isContextSwitching && !debouncedSearch.pending,
     page,
     limit: CUSTOMERS_LIST_LIMIT,
-    search,
+    search: debouncedSearch.value,
   })
 
   const handleRowClick = (client: Client) => {
@@ -86,9 +94,15 @@ export function ClientsPage({
 
       <Panel className="p-4 sm:p-5">
         <div>
-          {/* Search */}
-          <div className="mb-6">
-            <div className="relative max-w-sm">
+          {/* SIMRS (f): tombol Cari eksplisit; request hanya setelah debounce */}
+          <form
+            className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setPage(1)
+            }}
+          >
+            <div className="relative max-w-sm flex-1">
               <HugeiconsIcon
                 icon={Search01Icon}
                 className="text-muted-foreground absolute left-3 top-1/2 size-4 -translate-y-1/2"
@@ -96,19 +110,30 @@ export function ClientsPage({
               <Input
                 placeholder="Buscar por nome, CNPJ ou email..."
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
+                onChange={(e) => setSearch(e.target.value)}
                 className="pl-9"
               />
             </div>
-          </div>
+            <Button type="submit" variant="secondary">
+              Buscar
+            </Button>
+          </form>
 
-          {/* Error state */}
+          {/* Error state — 429 diberi copy jujur + satu Coba lagi manual */}
           {error && (
-            <div className="text-destructive py-8 text-center">
-              Erro ao carregar clientes. Tente novamente.
+            <div className="space-y-3 py-8 text-center">
+              <p className="text-destructive">
+                {isRateLimitedError(error)
+                  ? RATE_LIMIT_MESSAGE
+                  : 'Erro ao carregar clientes. Tente novamente.'}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void refetch()}
+              >
+                Coba lagi
+              </Button>
             </div>
           )}
 

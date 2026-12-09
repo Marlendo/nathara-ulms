@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 import { jobsListQueryOptions } from '@/features/jobs/queries'
+import { listQueryRetry, listRetryDelay } from '@/lib/anti-throttle'
 import type { JobsListStatus } from './types'
 
 export function useJobsListData({
@@ -32,6 +33,9 @@ export function useJobsListData({
   // paging and filtering never flash back to the skeleton.
   return useQuery({
     ...jobsListQueryOptions(queryInput),
+    // SIMRS (f): query key stabil (jobKeys.list) + guard + retry terbatas.
     enabled: Boolean(activeOrganizationId) && enabled,
+    retry: listQueryRetry,
+    retryDelay: listRetryDelay,
   })
 }

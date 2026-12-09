@@ -20,6 +20,7 @@ import type {
   CustomersListQueryInput,
 } from './types'
 import { customerKeys } from '@/features/customers/keys'
+import { listQueryRetry, listRetryDelay } from '@/lib/anti-throttle'
 
 export const CUSTOMERS_LIST_LIMIT = 20
 
@@ -347,7 +348,10 @@ export function useCustomersListData({
       limit,
       search,
     }),
+    // SIMRS (f): retry terbatas/backoff, 429 tidak diulang otomatis.
     enabled: Boolean(activeOrganizationId) && enabled,
+    retry: listQueryRetry,
+    retryDelay: listRetryDelay,
   })
 }
 

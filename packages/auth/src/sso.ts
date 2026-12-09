@@ -7,12 +7,11 @@
  *   NOL sesi `ulms-sso`. Semua endpoint validasi/provision/guard menjawab
  *   `503 { error: { code: "SSO_CONTRACT_PENDING" } }` sampai kontrak tertulis
  *   TODO-SSO-1..5 (+TODO-SSO-6 portal) tiba dari PM Production.
- * - `/login` (web + portal) = redirect MURNI ke SSO pusat. Satu-satunya bawaan
- *   app = parameter pulang `next` yang divalidasi murni-string via `safeNextPath`
- *   (regex exact S-06 adendum 0001; TANPA menyentuh token/klaim/sesi apa pun).
+ * - SSO (B) 0003: helper redirect-murni lama (`ssoLoginUrl`) DICABUT — FE
+ *   `/login` kini 1 tombol ke `GET /api/auth/sso/login`, backend yang membuat
+ *   PKCE/state/cookie. Yang TERSISA di sini = `safeNextPath` (S-06, dipakai
+ *   backend dua kali) dan body refuse 503.
  */
-
-export const SSO_PORTAL_URL = "https://sso.nathara.ac.id/";
 
 export const SSO_CONTRACT_PENDING = "SSO_CONTRACT_PENDING" as const;
 
@@ -53,10 +52,4 @@ export function ssoRefuseBody() {
         "Login SSO belum tersedia: kontrak SSO pusat belum final. Hubungi admin.",
     },
   };
-}
-
-/** URL redirect murni ke SSO pusat dengan `next` yang sudah divalidasi. */
-export function ssoLoginUrl(next: unknown, fallback = "/dashboard"): string {
-  const safe = safeNextPath(next, fallback);
-  return `${SSO_PORTAL_URL}?next=${encodeURIComponent(safe)}`;
 }

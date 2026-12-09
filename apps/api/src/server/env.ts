@@ -39,4 +39,17 @@ export interface Env {
   PORTAL_APP_URL?: string;
   PORTAL_INVITATION_EXPIRES_IN?: string;
   DATABASE_URL: string;
+  /**
+   * SSO (B) slot — NILAI HANYA dari file VPS 600. Kosong = fail-closed
+   * (`503 SSO_CONTRACT_PENDING`), DILARANG mengarang nilai kontrak (B-1).
+   */
+  ULMS_SSO_BASE?: string;
+  /** Path authorize exact = kontrak B-1; JANGAN pakai default karangan. */
+  ULMS_SSO_AUTHORIZE_PATH?: string;
+  ULMS_SSO_CLIENT_ID?: string;
+  ULMS_SSO_REDIRECT_URI?: string;
+  /** Redis SENTRAL (`~/staging/docker`), BUKAN service per-app. */
+  ULMS_REDIS_URL?: string;
+  /** Slot kontrak anti-replay; nilai tetap 60 dtk (adendum §3.4). */
+  ULMS_CLAIM_STATE_TTL_S?: string;
 }

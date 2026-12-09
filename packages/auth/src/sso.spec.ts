@@ -4,7 +4,6 @@ import {
   SAFE_NEXT_RE,
   SSO_CONTRACT_PENDING,
   safeNextPath,
-  ssoLoginUrl,
   ssoRefuseBody,
 } from "./sso";
 
@@ -62,12 +61,8 @@ describe("stub refuse SSO_CONTRACT_PENDING", () => {
     expect(JSON.stringify(body)).not.toMatch(/token|secret|jwt|sub/i);
   });
 
-  it("login URL menempelkan next yang sudah divalidasi", () => {
-    const url = ssoLoginUrl("/dashboard/assets", "/dashboard");
-    expect(url.startsWith("https://sso.nathara.ac.id/")).toBe(true);
-    expect(url).toContain(encodeURIComponent("/dashboard/assets"));
-    expect(ssoLoginUrl("//evil", "/dashboard")).toContain(
-      encodeURIComponent("/dashboard"),
-    );
+  it("NOL helper redirect-murni: 302 hanya diterbitkan backend", async () => {
+    // ssoLoginUrl DICABUT di SSO (B) — FE tidak boleh membangun authorize URL.
+    expect(Object.keys(await import("./sso"))).not.toContain("ssoLoginUrl");
   });
 });

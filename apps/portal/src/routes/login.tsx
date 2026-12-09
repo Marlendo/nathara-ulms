@@ -1,37 +1,43 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { useMountEffect } from "@calibra-facil/ui/use-mount-effect";
-
-import { ssoLoginUrl } from "@calibra-facil/auth/sso";
-
-// SSO-MIGRATION M-2 (Model B final): /login portal = redirect MURNI ke SSO
-// pusat (jalur yang sama dengan lab). Allowlist pulang portal = `/portal/*`
-// (silang ke `/dashboard/*` ditolak + fallback `/portal`); NOL parsing JWT.
+// SSO (B) F-1 (adendum §1): `/login` portal = SATU TOMBOL, NOL input.
+// Tombol menavigasi ke endpoint backend yang sama dengan lab; backend yang
+// membuat material kunci/cookie dan memvalidasi `next` (prefix `/portal/*`).
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>) => ({
     redirect:
       typeof search.redirect === "string" ? search.redirect : undefined,
   }),
-  component: PortalLoginRedirect,
+  component: PortalLogin,
 });
 
-function PortalLoginRedirect() {
+function PortalLogin() {
   const { redirect } = Route.useSearch();
-  useMountEffect(() => {
-    // Allowlist pulang portal = `/portal/*` (S-06 + silang-ditolak §0003).
-    const portalSafe =
-      typeof redirect === "string" &&
-      redirect.startsWith("/portal/") &&
-      !redirect.startsWith("/portal//")
-        ? redirect
-        : "/portal";
-    window.location.replace(ssoLoginUrl(portalSafe, "/portal"));
-  });
+  const next =
+    typeof redirect === "string" &&
+    redirect.startsWith("/portal/") &&
+    !redirect.startsWith("/portal//")
+      ? redirect
+      : "/portal";
+  const target = `/api/auth/sso/login?next=${encodeURIComponent(next)}`;
+
   return (
     <main className="flex min-h-screen items-center justify-center">
-      <p className="text-sm text-muted-foreground">
-        Mengalihkan ke SSO Nathara…
-      </p>
+      <div className="w-full max-w-sm space-y-4 px-6 text-center">
+        <h1 className="text-xl font-semibold">Portal Nathara ULMS</h1>
+        <p className="text-sm text-muted-foreground">
+          Masuk dengan akun SSO Nathara.
+        </p>
+        <button
+          type="button"
+          className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          onClick={() => {
+            window.location.assign(target);
+          }}
+        >
+          Lanjutkan ke SSO Nathara
+        </button>
+      </div>
     </main>
   );
 }

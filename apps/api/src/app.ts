@@ -9,6 +9,7 @@ import { applyErrorHandling } from "./server/error-handling";
 import { applyRuntimeEnv } from "./server/runtime-env";
 import { applySecurityHeaders } from "./server/security-headers";
 import { mountAuthRoutes } from "./server/auth-routes";
+import { mountPortalContractGuard } from "./server/portal-contract-guard";
 import { mountV1ContractGuard } from "./server/v1-contract-guard";
 import { mountApiRoutes } from "./server/route-mounts";
 import type { Env } from "./server/env";
@@ -28,6 +29,9 @@ export function createApiApp() {
   applyErrorHandling(app);
   applyValidationErrorShape(app);
   mountAuthRoutes(app);
+  // F-8 (adendum §8): portal ditolak di BACKEND sebelum FE; TODO-SSO-6
+  // tetap penahan server-side sampai klaim portal tertulis.
+  mountPortalContractGuard(app);
   // F-3 (SEC 0005 S-2): /v1/* = backend JSON. Gerbang bebas-kontrak
   // (401 tanpa token, 503 stub dengan token) — guard kanonis menunggu B-1.
   mountV1ContractGuard(app);

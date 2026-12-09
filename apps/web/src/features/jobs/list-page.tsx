@@ -28,6 +28,11 @@ import {
 } from '@calibra-facil/ui/select'
 import { DataTable } from '@calibra-facil/ui/data-table'
 import { useDashboardContextState } from '@/contexts/dashboard-context'
+import {
+  isRateLimitedError,
+  RATE_LIMIT_MESSAGE,
+  useDebouncedSearch,
+} from '@/lib/anti-throttle'
 import { JOBS_LIST_STATUSES } from '@/features/jobs/types'
 import { useJobsListData } from '@/features/jobs/use-jobs-list-data'
 import { jobsColumns } from '@/features/jobs/components/columns'
@@ -45,11 +50,14 @@ export function JobsListPage() {
     parseAsStringLiteral([...JOBS_LIST_STATUSES, '']).withDefault(''),
   )
 
-  const { data, isLoading, error } = useJobsListData({
+  // SIMRS (f): query key berubah hanya setelah input settle → tidak ada
+  // satu request per ketikan (anti-429).
+  const debouncedSearch = useDebouncedSearch(search)
+  const { data, isLoading, error, refetch } = useJobsListData({
     activeOrganizationId,
-    enabled: !isContextSwitching,
+    enabled: !isContextSwitching && !debouncedSearch.pending,
     page,
-    search,
+    search: debouncedSearch.value,
     statusFilter,
   })
 
@@ -70,10 +78,15 @@ export function JobsListPage() {
 
   if (error) {
     return (
-      <Panel className="p-8 text-center">
+      <Panel className="space-y-3 p-8 text-center">
         <p className="text-sm text-destructive">
-          Erro ao carregar calibrações: {error.message}
+          {isRateLimitedError(error)
+            ? RATE_LIMIT_MESSAGE
+            : `Erro ao carregar calibrações: ${error.message}`}
         </p>
+        <Button type="button" variant="outline" onClick={() => void refetch()}>
+          Coba lagi
+        </Button>
       </Panel>
     )
   }

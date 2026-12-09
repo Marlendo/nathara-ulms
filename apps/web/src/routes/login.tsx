@@ -1,29 +1,39 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useMountEffect } from '@calibra-facil/ui/use-mount-effect'
-import { ssoLoginUrl } from '@calibra-facil/auth/sso'
+import { sanitizeLabRedirect } from '@/lib/auth-redirect'
 
-// SSO-MIGRATION M-2 (Model B final): /login = redirect MURNI ke SSO pusat.
-// Satu-satunya bawaan app = parameter pulang `redirect` yang divalidasi
-// murni-string (safeNext S-06) sebelum ditempelkan — dan divalidasi LAGI
-// saat landing pasca-handoff (sec_0003 §2). NOL input password di sini.
+// SSO (B) F-1 (adendum §1): `/login` = halaman static SATU TOMBOL, NOL input.
+// Tombol hanya menavigasi ke endpoint backend — seluruh material kunci dan
+// cookie flow dibuat di server, bukan di browser (adendum §1.1.2).
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>) => ({
-    redirect:
-      typeof search.redirect === 'string' ? search.redirect : undefined,
+    redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
   }),
-  component: LabLoginRedirect,
+  component: LabLogin,
 })
 
-function LabLoginRedirect() {
+function LabLogin() {
   const { redirect } = Route.useSearch()
-  useMountEffect(() => {
-    window.location.replace(ssoLoginUrl(redirect, '/dashboard'))
-  })
+  // Backend memvalidasi `next` ulang (safeNextPath S-06) saat membuat 302.
+  const next = sanitizeLabRedirect(redirect)
+  const target = `/api/auth/sso/login?next=${encodeURIComponent(next)}`
+
   return (
     <main className="flex min-h-screen items-center justify-center">
-      <p className="text-sm text-muted-foreground">
-        Mengalihkan ke SSO Nathara…
-      </p>
+      <div className="w-full max-w-sm space-y-4 px-6 text-center">
+        <h1 className="text-xl font-semibold">Nathara ULMS</h1>
+        <p className="text-sm text-muted-foreground">
+          Masuk dengan akun SSO Nathara.
+        </p>
+        <button
+          type="button"
+          className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          onClick={() => {
+            window.location.assign(target)
+          }}
+        >
+          Lanjutkan ke SSO Nathara
+        </button>
+      </div>
     </main>
   )
 }
