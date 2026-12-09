@@ -88,7 +88,9 @@ export interface JwtVerificationContract {
 
 export function jwtContractFromEnv(env: Env): JwtVerificationContract | null {
   const jwksUrl = trimmed(env.ULMS_SSO_JWKS_URL);
-  const issuer = trimmed(env.SSO_ISSUER);
+  // F-2 (SA-0008 §2): namespace KANONIK = ULMS_SSO_ISS. `SSO_ISSUER` hanya
+  // alias transisi 1 rilis di compose, BUKAN slot kedua di tipe Env.
+  const issuer = trimmed(env.ULMS_SSO_ISS);
   const kidPin = trimmed(env.ULMS_SSO_KID_PIN);
   const clientId = trimmed(env.ULMS_SSO_CLIENT_ID);
   const anonKey = trimmed(env.ULMS_SUPABASE_ANON_KEY);

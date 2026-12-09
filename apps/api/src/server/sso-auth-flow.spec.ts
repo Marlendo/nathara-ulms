@@ -13,7 +13,12 @@ import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import { createApiApp } from "../app";
 import type { Env } from "./env";
 import { resetJwksCacheForTests } from "./sso-jwt";
-import { resetBindingCacheForTests } from "./sso-session";
+import { jwtContractFromEnv, logoutContractFromEnv } from "./sso-contract";
+import {
+  bindingCacheSizeForTests,
+  readBindingForTests,
+  resetBindingCacheForTests,
+} from "./sso-session";
 
 const ISSUER = "https://sso.nathara.ac.id";
 const CLIENT_ID = "ulms";
@@ -97,7 +102,7 @@ function envFor(redis: FakeRedis): Env {
     ULMS_SSO_REDIRECT_URI: REDIRECT_URI,
     ULMS_SSO_TOKEN_URL: "https://api.nathara.ac.id/functions/v1/sso-token",
     ULMS_SSO_JWKS_URL: "https://api.nathara.ac.id/functions/v1/sso-jwks",
-    SSO_ISSUER: ISSUER,
+    ULMS_SSO_ISS: ISSUER,
     ULMS_SSO_KID_PIN: KID,
     ULMS_SUPABASE_ANON_KEY: ANON,
     ULMS_REDIS_URL: redis.url,
@@ -181,6 +186,8 @@ describe("auth-penuh B-1 smoke lokal", () => {
     );
     expect(res.status).toBe(302);
     const location = res.headers.get("location") ?? "";
+    // F-1 (SA-0008 §1): response_type=code WAJIB dari kode, bukan sisipan operator.
+    expect(location).toContain("response_type=code");
     expect(location).toContain("client_id=ulms");
     expect(location).toContain("code_challenge=");
     expect(location).toContain("code_challenge_method=S256");
@@ -190,6 +197,30 @@ describe("auth-penuh B-1 smoke lokal", () => {
       expect(cookies.has(name)).toBe(true);
     }
     expect([...redis.store.keys()].some((key) => key.startsWith("ulms:sso:claim:"))).toBe(true);
+  });
+
+  it("F-2: kontrak non-null dengan ULMS_SSO_ISS terisi, null bila orphan (503)", async () => {
+    const env = envFor(redis);
+    expect(jwtContractFromEnv(env)).not.toBeNull();
+    expect(logoutContractFromEnv(env)).not.toBeNull();
+
+    const orphan = { ...env, ULMS_SSO_ISS: "" } as Env;
+    expect(jwtContractFromEnv(orphan)).toBeNull();
+    const guarded = await createApiApp().request(
+      "/v1/dummy",
+      { headers: { authorization: `Bearer ${token}` } },
+      orphan,
+    );
+    expect(guarded.status).toBe(503);
+  });
+
+  it("F-1: path authorize ber-query/response_type ditolak 503 (fail-closed)", async () => {
+    for (const authorizePath of ["/login?response_type=code", "/login?x=1", "/login%3Fresponse_type=code"]) {
+      const env = { ...envFor(redis), ULMS_SSO_AUTHORIZE_PATH: authorizePath } as Env;
+      const res = await createApiApp().request("/api/auth/sso/login", {}, env);
+      expect(res.status).toBe(503);
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe("SSO_CONTRACT_PENDING");
+    }
   });
 
   it("callback tanpa cookie = 403 forbidden, tidak 200/HTML", async () => {
@@ -299,6 +330,111 @@ describe("auth-penuh B-1 smoke lokal", () => {
     const res = await app.request(`/auth/callback?${query}`, { headers }, env);
     expect(res.status).toBe(503);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe("SSO_EXCHANGE_FAILED");
+  });
+
+  it("F-3: JWKS fetch gagal → callback 503 (bukan 401)", async () => {
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes("/sso-jwks")) return new Response("upstream", { status: 502 });
+      if (url.includes("/sso-token")) {
+        return new Response(JSON.stringify({ access_token: token }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response("{}", { status: 200 });
+    }) as FetchLike;
+    const app = createApiApp();
+    const env = envFor(redis);
+    const login = await app.request("/api/auth/sso/login", {}, env);
+    const cookies = cookiesOf(login);
+    const query = new URLSearchParams({
+      code: "one-time-code",
+      state: cookies.get("ulms-sso-state") ?? "",
+    });
+    const headers = {
+      cookie: ["ulms-sso-state", "ulms-sso-verifier", "ulms-sso-next"]
+        .map((name) => `${name}=${cookies.get(name) ?? ""}`)
+        .join("; "),
+    };
+    const res = await app.request(`/auth/callback?${query}`, { headers }, env);
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("SSO_EXCHANGE_FAILED");
+  });
+
+  it("F-6: bindingCache prune expired + pagu 5000 (decision tetap per-request)", async () => {
+    const env = envFor(redis);
+    const keyOf = (hash: string) => `ulms:sso:identity:${hash}`;
+    const seed = (hash: string) => {
+      redis.store.set(
+        keyOf(hash),
+        JSON.stringify({
+          clientId: CLIENT_ID,
+          emailPresent: true,
+          name: "fixture",
+          needsReview: false,
+        }),
+      );
+    };
+
+    // Prune: ttl kecil HANYA di helper unit-test; TTL kontrak 300–900 dtk utuh.
+    seed("prune-sub");
+    expect((await readBindingForTests(env, "prune-sub", 5)).ok).toBe(true);
+    expect(bindingCacheSizeForTests()).toBe(1);
+    redis.store.delete(keyOf("prune-sub")); // store berubah, cache lama masih hangat
+    await new Promise((resolve) => setTimeout(resolve, 12));
+    expect((await readBindingForTests(env, "prune-sub", 5)).ok).toBe(false);
+    expect(bindingCacheSizeForTests()).toBe(0);
+
+    // Pagu: 5002 entri unik → paling banyak 5000 yang bertahan.
+    let failures = 0;
+    for (let i = 0; i < 5_002; i += 1) {
+      const hash = `bound-${i}`;
+      seed(hash);
+      if (!(await readBindingForTests(env, hash, 300_000)).ok) failures += 1;
+    }
+    expect(failures).toBe(0);
+    expect(bindingCacheSizeForTests()).toBeLessThanOrEqual(5_000);
+  }, 30_000);
+
+  it("F-5b: tanpa sesi → 302 TANPA fetch edge; POST Origin asing → 403", async () => {
+    let edgeCalls = 0;
+    globalThis.fetch = (async () => {
+      edgeCalls += 1;
+      return new Response("{}", { status: 200 });
+    }) as FetchLike;
+    const app = createApiApp();
+    const env = envFor(redis);
+
+    const anonymous = await app.request("/api/auth/sso/logout", {}, env);
+    expect(anonymous.status).toBe(302);
+    expect(new URL(anonymous.headers.get("location") ?? "https://invalid/").pathname).toBe("/logout");
+    expect(edgeCalls).toBe(0);
+
+    const foreign = await app.request(
+      "/api/auth/sso/logout",
+      { method: "POST", headers: { origin: "https://evil.example" } },
+      env,
+    );
+    expect(foreign.status).toBe(403);
+    expect(edgeCalls).toBe(0);
+
+    const sameOrigin = await app.request(
+      "/api/auth/sso/logout",
+      { method: "POST", headers: { origin: "https://ulms.nathara.ac.id" } },
+      env,
+    );
+    expect(sameOrigin.status).toBe(302);
+    expect(edgeCalls).toBe(0);
+
+    // GET navigasi top-level dengan Origin asing TIDAK diubah (kontrak GET|POST).
+    const topLevelGet = await app.request(
+      "/api/auth/sso/logout",
+      { headers: { referer: "https://evil.example/page" } },
+      env,
+    );
+    expect(topLevelGet.status).toBe(302);
+    expect(edgeCalls).toBe(0);
   });
 
   it("logout: hapus cookie + redirect portal UX", async () => {

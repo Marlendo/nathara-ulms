@@ -130,8 +130,34 @@ export function clearSessionCookie(c: Context<{ Bindings: Env }>): void {
 /** Cache mapping DATA 5–15 mnt — bukan cache keputusan guard. */
 const bindingCache = new Map<string, { clientId: string; at: number }>();
 
+/**
+ * F-6 (SA-0008 §6): batas jumlah entri. 5000 dipilih sebagai pagu memori
+ * modul-level; TIDAK mengubah TTL kontrak (data 5–15 mnt) dan TIDAK menyimpan
+ * keputusan guard (decision tetap dihitung per-request).
+ */
+const BINDING_CACHE_MAX = 5_000;
+
 export function resetBindingCacheForTests(): void {
   bindingCache.clear();
+}
+
+/** Test-only: ukuran cache (baca saja, TIDAK menambah titik tulis). */
+export function bindingCacheSizeForTests(): number {
+  return bindingCache.size;
+}
+
+/** Test-only: pembaca binding tanpa verifikasi JWT (isolasi F-6). */
+export const readBindingForTests = async (
+  env: Env,
+  subHash: string,
+  ttlMs: number,
+) => currentBinding(env, subHash, ttlMs);
+
+/** Buang entri kedaluwarsa; urutan insert Map → iterasi = terlama dulu. */
+function pruneBindingCache(now: number, ttlMs: number): void {
+  for (const [key, value] of bindingCache) {
+    if (now - value.at >= ttlMs) bindingCache.delete(key);
+  }
 }
 
 async function currentBinding(
@@ -140,6 +166,8 @@ async function currentBinding(
   ttlMs: number,
 ): Promise<{ ok: true; clientId: string } | { ok: false }> {
   const now = Date.now();
+  // Prune saat akses: entri kedaluwarsa dibaca ulang dari store, bukan cache.
+  pruneBindingCache(now, ttlMs);
   const cached = bindingCache.get(subHash);
   if (cached && now - cached.at < ttlMs) {
     return { ok: true, clientId: cached.clientId };
@@ -148,6 +176,16 @@ async function currentBinding(
   if (!found.ok) {
     log("warn", "sso.recheck.unavailable", { reason: found.reason });
     return { ok: false };
+  }
+  // Pagu penuh → buang lagi yang expired, lalu entri terlama secukupnya.
+  if (bindingCache.size >= BINDING_CACHE_MAX) {
+    pruneBindingCache(now, ttlMs);
+    let excess = bindingCache.size - BINDING_CACHE_MAX + 1;
+    for (const key of bindingCache.keys()) {
+      if (excess <= 0) break;
+      bindingCache.delete(key);
+      excess -= 1;
+    }
   }
   bindingCache.set(subHash, { clientId: found.record.clientId, at: now });
   return { ok: true, clientId: found.record.clientId };

@@ -58,6 +58,10 @@ function contractFromEnv(env: Env): {
   const redirectUri = contractRedirectUri(env);
   if (!base || !path || !clientId || !redirectUri) return null;
   if (!path.startsWith("/")) return null; // path relatif dari kontrak B-1
+  // F-1 (SA-0008 §1): path B-1 adalah path RELATIF MURNI. Query/param di dalamnya
+  // = salah konfigurasi (duplikat `response_type`) → fail-closed 503, JANGAN diam-diam
+  // mengandalkan sisipan operator (kontrak tak terverifikasi).
+  if (path.includes("?") || path.includes("response_type")) return null;
   try {
     const authorize = new URL(path, base.endsWith("/") ? base : `${base}/`);
     if (authorize.protocol !== "https:") return null; // NOL downgrade http
@@ -101,7 +105,10 @@ export async function handleSsoLogin(c: Context<{ Bindings: Env }>) {
   }
 
   const authorize = new URL(contract.authorize);
-  // Kontrak B-1.2: TANPA parameter `scope` sama sekali (bukan `scope=""`).
+  // F-1 (SA-0008 §1): `response_type=code` WAJIB diproduksi KODE, param PERTAMA
+  // (sebelum client_id). Kontrak B-1.2: TANPA parameter `scope` sama sekali
+  // (bukan `scope=""`), dan daftar param lain TIDAK diubah.
+  authorize.searchParams.set("response_type", "code");
   authorize.searchParams.set("client_id", contract.clientId);
   authorize.searchParams.set("redirect_uri", contract.redirectUri);
   authorize.searchParams.set("code_challenge", challenge);

@@ -123,7 +123,10 @@ export async function handleSsoCallback(c: Ctx) {
   }
 
   const jwt = await verifyFromEnv(c.env, token.accessToken);
-  if (!jwt.ok) return fail(c);
+  // F-3 (SA-0008 §3): jangan buang `jwt.http` — dependensi (JWKS/contract)
+  // gagal = 503, kredensial salah = 401 (selaras dengan sso-guard.ts:56).
+  // reason tetap dari union tertutup, TANPA token/nilai/claim di log/body.
+  if (!jwt.ok) return jwt.http === 503 ? unavailable(c, `jwt.${jwt.reason}`) : fail(c);
 
   const sessionContract = sessionContractFromEnv(c.env);
   if (!sessionContract) return c.json(ssoRefuseBody(), 503);

@@ -99,6 +99,14 @@ services:
       ULMS_CLOCK_SKEW_S: ${ULMS_CLOCK_SKEW_S:-}
       ULMS_SUPABASE_ANON_KEY: ${ULMS_SUPABASE_ANON_KEY:-}
       ULMS_REDIS_URL: ${ULMS_REDIS_URL:-}
+      # SA-0008 §2B (F-2): 5 slot kontrak yang sebelumnya orphan + alias transisi.
+      ULMS_SSO_LOGOUT_EDGE_URL: ${ULMS_SSO_LOGOUT_EDGE_URL:-}
+      ULMS_SSO_PORTAL_LOGOUT_BASE: ${ULMS_SSO_PORTAL_LOGOUT_BASE:-}
+      ULMS_SSO_POST_LOGOUT_URI: ${ULMS_SSO_POST_LOGOUT_URI:-}
+      ULMS_ACCESS_TTL_S: ${ULMS_ACCESS_TTL_S:-}
+      ULMS_RECHECK_TTL_S: ${ULMS_RECHECK_TTL_S:-}
+      # ALIAS TRANSISI 1 rilis — HAPUS setelah image baru live (SA-0008 §2).
+      SSO_ISSUER: ${ULMS_SSO_ISS:-}
     healthcheck:
       test:
         - CMD
@@ -168,6 +176,14 @@ services:
       ULMS_CLOCK_SKEW_S: ${ULMS_CLOCK_SKEW_S:-}
       ULMS_SUPABASE_ANON_KEY: ${ULMS_SUPABASE_ANON_KEY:-}
       ULMS_REDIS_URL: ${ULMS_REDIS_URL:-}
+      # SA-0008 §2B (F-2): 5 slot kontrak yang sebelumnya orphan + alias transisi.
+      ULMS_SSO_LOGOUT_EDGE_URL: ${ULMS_SSO_LOGOUT_EDGE_URL:-}
+      ULMS_SSO_PORTAL_LOGOUT_BASE: ${ULMS_SSO_PORTAL_LOGOUT_BASE:-}
+      ULMS_SSO_POST_LOGOUT_URI: ${ULMS_SSO_POST_LOGOUT_URI:-}
+      ULMS_ACCESS_TTL_S: ${ULMS_ACCESS_TTL_S:-}
+      ULMS_RECHECK_TTL_S: ${ULMS_RECHECK_TTL_S:-}
+      # ALIAS TRANSISI 1 rilis — HAPUS setelah image baru live (SA-0008 §2).
+      SSO_ISSUER: ${ULMS_SSO_ISS:-}
     depends_on:
       init:
         condition: service_completed_successfully

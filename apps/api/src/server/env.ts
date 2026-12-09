@@ -53,7 +53,8 @@ export interface Env {
   ULMS_SUPABASE_ANON_KEY?: string;
   /** B-1.1: JWKS + issuer exact + kid pin (D-1). */
   ULMS_SSO_JWKS_URL?: string;
-  SSO_ISSUER?: string;
+  /** F-2: issuer kanonik (alias transisi `SSO_ISSUER` HANYA di compose, 1 rilis). */
+  ULMS_SSO_ISS?: string;
   ULMS_SSO_KID_PIN?: string;
   ULMS_JWKS_TTL_MS?: string;
   ULMS_CLOCK_SKEW_S?: string;
