@@ -9,7 +9,8 @@
  * - key = `ulms:sso:claim:{hash}` — hash SHA-256(state + sub), TANPA nilai
  *   mentah di key maupun di log;
  * - pembuatan atomik `SET <key> 1 NX EX 60` → sudah ada = replay (403);
- * - konsumsi atomik `GETDEL <key>` SEBELUM tukar code → ada = replay.
+ * - konsumsi atomik `GETDEL <key>` SEBELUM tukar code → ada = klaim sekali
+ *   pakai (ok), tidak ada = replay (403).
  *
  * SELuruh log di file ini memakai reason dari daftar TETAP. TIDAK ADA
  * `state`/`sub`/`supabase_sub`/query/body/email/key/token yang dicetak (F-9).
@@ -25,6 +26,9 @@ const REDIS_COMMAND_TIMEOUT_MS = 3000;
 export type ClaimOutcome = "ok" | "replay" | "unavailable";
 
 type Reply = "value" | "nil" | "error";
+
+/** Balasan RESP + teks (teks HANYA dipakai internally, TIDAK pernah di-log). */
+export type RedisReply = { reply: Reply; text: string };
 
 /** Korelasi debug HANYA via hash — keduanya tidak pernah ikut ke log. */
 export function claimStorageKey(state: string, sub: string): string {
@@ -53,24 +57,34 @@ function encodeCommand(args: readonly string[]): string {
 }
 
 /** Parser RESP minimal: +simple, -error, :integer, $bulk (termasuk `$-1`). */
-function firstReply(buffer: Buffer): { reply: Reply; consumed: number } | null {
+function firstReply(
+  buffer: Buffer,
+): (RedisReply & { consumed: number }) | null {
   const end = buffer.indexOf("\r\n");
   if (end === -1) return null;
   const marker = buffer[0];
   if (marker === 0x2b || marker === 0x3a) {
-    return { reply: "value", consumed: end + 2 };
+    return {
+      reply: "value",
+      text: buffer.subarray(1, end).toString("utf8"),
+      consumed: end + 2,
+    };
   }
-  if (marker === 0x2d) return { reply: "error", consumed: end + 2 };
+  if (marker === 0x2d) return { reply: "error", text: "", consumed: end + 2 };
   if (marker === 0x24) {
     const length = Number(buffer.subarray(1, end).toString("ascii"));
     if (!Number.isFinite(length) || length < 0) {
-      return { reply: "nil", consumed: end + 2 };
+      return { reply: "nil", text: "", consumed: end + 2 };
     }
     const total = end + 2 + length + 2;
     if (buffer.length < total) return null;
-    return { reply: "value", consumed: total };
+    return {
+      reply: "value",
+      text: buffer.subarray(end + 2, end + 2 + length).toString("utf8"),
+      consumed: total,
+    };
   }
-  return { reply: "error", consumed: end + 2 };
+  return { reply: "error", text: "", consumed: end + 2 };
 }
 
 type RedisTarget = { host: string; port: number; password?: string };
@@ -89,10 +103,10 @@ function redisTarget(url: string): RedisTarget {
 }
 
 /** Satu perintah per koneksi: atomik, tanpa pipeline, tanpa state bersama. */
-function sendCommand(
+export function redisSendCommand(
   url: string | undefined,
   args: readonly string[],
-): Promise<Reply> {
+): Promise<RedisReply> {
   if (!url || url.trim() === "") {
     return Promise.reject(new Error("redis-unconfigured"));
   }
@@ -103,7 +117,7 @@ function sendCommand(
     return Promise.reject(new Error("invalid-target"));
   }
 
-  return new Promise<Reply>((resolve, reject) => {
+  return new Promise<RedisReply>((resolve, reject) => {
     const socket = createConnection({
       host: target.host,
       port: target.port,
@@ -112,11 +126,11 @@ function sendCommand(
     let authPending = target.password ? 1 : 0;
     let settled = false;
 
-    const finish = (kind: "resolve" | "reject", value: Reply | Error) => {
+    const finish = (kind: "resolve" | "reject", value: RedisReply | Error) => {
       if (settled) return;
       settled = true;
       socket.destroy();
-      if (kind === "resolve") resolve(value as Reply);
+      if (kind === "resolve") resolve(value as RedisReply);
       else reject(value as Error);
     };
 
@@ -141,7 +155,7 @@ function sendCommand(
           authPending -= 1;
           continue;
         }
-        finish("resolve", parsed.reply);
+        finish("resolve", { reply: parsed.reply, text: parsed.text });
         return;
       }
     });
@@ -176,7 +190,7 @@ export async function createClaimOnce(
   key: string,
 ): Promise<ClaimOutcome> {
   try {
-    const reply = await sendCommand(redisUrl, [
+    const reply = await redisSendCommand(redisUrl, [
       "SET",
       key,
       "1",
@@ -184,7 +198,7 @@ export async function createClaimOnce(
       "EX",
       String(CLAIM_TTL_SECONDS),
     ]);
-    if (reply === "value") return "ok";
+    if (reply.reply === "value") return "ok";
     log("warn", "sso.callback.replay", {
       reason: "claim-exists",
       keyPrefix: CLAIM_KEY_PREFIX,
@@ -195,16 +209,20 @@ export async function createClaimOnce(
   }
 }
 
-/** `GETDEL key` — hapus DULU sebelum tukar code; ada = replay. */
+/**
+ * `GETDEL key` — konsumsi atomik SEBELUM tukar code (SIMRS (a)).
+ * F-1: login sudah `SET NX EX 60` dengan kunci ini. ADA = klaim valid,
+ * dihapus sekali pakai; TIDAK ADA (sudah dikonsumsi / kedua kalinya) = replay.
+ */
 export async function consumeClaimOnce(
   redisUrl: string | undefined,
   key: string,
 ): Promise<ClaimOutcome> {
   try {
-    const reply = await sendCommand(redisUrl, ["GETDEL", key]);
-    if (reply === "nil") return "ok";
+    const reply = await redisSendCommand(redisUrl, ["GETDEL", key]);
+    if (reply.reply === "value") return "ok";
     log("warn", "sso.callback.replay", {
-      reason: "claim-consumed",
+      reason: "claim-absent",
       keyPrefix: CLAIM_KEY_PREFIX,
     });
     return "replay";

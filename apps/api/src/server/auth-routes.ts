@@ -3,26 +3,49 @@ import { ssoRefuseBody } from "@calibra-facil/auth/sso";
 import type { Env } from "./env";
 import { mountSsoLoginRoute } from "./sso-login-route";
 import { mountSsoCallbackRoute } from "./sso-callback-route";
+import { handleSsoLogout } from "./sso-logout-route";
+import {
+  ssoFailedBody,
+  sessionContractFromEnv,
+} from "./sso-contract";
+import { readSessionCookie } from "./sso-session";
 
 /**
- * SSO-MIGRATION (Model B final).
+ * SSO-MIGRATION (Model B final, B-1 auth-penuh).
  *
- * Seluruh jalur login lokal Better Auth (`/api/auth/lab/*`,
- * `/api/auth/portal/*`) DICABUT dan diganti stub refuse fail-closed:
- * `503 { error: { code: "SSO_CONTRACT_PENDING" } }` — tanpa secret = tanpa
- * bypass; tanpa kontrak = tanpa sesi. NOL parsing JWT, NOL provision, NOL
- * guard, NOL sesi di tahap ini (plan/sa_ulms_0003_model_b_final.md §3).
+ * Jalur login lokal Better Auth (`/api/auth/lab/*`, `/api/auth/portal/*`)
+ * TETAP dicabut dan menjadi stub refuse 503. Endpoint yang HIDUP:
+ * - `GET /api/auth/sso/login` → 302 authorize (tanpa `scope`) + 3 cookie;
+ *   `createClaimOnce` dipanggil di sini (F-1).
+ * - `GET /auth/callback` → tukar sso-token + JWT + guard + provision + sesi.
+ * - `GET|POST /api/auth/sso/logout` → hapus cookie + edge `sso-logout` + UX.
+ * - `GET /api/auth/sso/me` → identitas sesi (dilindungi guard kanonis).
  *
- * SSO (B) 0003: `GET /api/auth/sso/login` (302 + 3 cookie) dan kerangka
- * `GET /auth/callback` (validasi cookie + claimState) ditambahkan di sini;
- * tukar token/JWT/provision/guard-sesi/apikey TETAP 503 sampai B-1 tertulis.
+ * NOL jalur login lokal, NOL service_role, NOL retry code.
  */
 export function mountAuthRoutes(app: Hono<{ Bindings: Env }>) {
-  // Dua endpoint struktur yang DIKHUSUSKAN (F-1/F-4): penerbit 302 dan
-  // kerangka callback. Keduanya fail-closed bila kontrak B-1 belum ada.
   mountSsoLoginRoute(app);
   mountSsoCallbackRoute(app);
 
-  // Sisanya (/api/auth/sso/logout, /api/auth/sso/me, jalur lama) tetap stub.
+  app.get("/api/auth/sso/me", (c) => {
+    const contract = sessionContractFromEnv(c.env);
+    if (!contract) return c.json(ssoRefuseBody(), 503);
+    const session = readSessionCookie(c, contract.secret);
+    // Guard kanonis sudah berjalan di prefix ini.
+    if (!session) return c.json(ssoFailedBody(), 401);
+    return c.json({
+      data: {
+        role: session.role,
+        scopes: session.scopes,
+        needsReview: session.needsReview,
+        expiresAt: new Date(session.exp * 1000).toISOString(),
+      },
+    });
+  });
+
+  app.get("/api/auth/sso/logout", handleSsoLogout);
+  app.post("/api/auth/sso/logout", handleSsoLogout);
+
+  // Sisanya (/api/auth/* lama, jalur login lokal) tetap stub fail-closed.
   app.all("/api/auth/*", (c) => c.json(ssoRefuseBody(), 503));
 }

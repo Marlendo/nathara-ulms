@@ -48,6 +48,22 @@ export interface Env {
   ULMS_SSO_AUTHORIZE_PATH?: string;
   ULMS_SSO_CLIENT_ID?: string;
   ULMS_SSO_REDIRECT_URI?: string;
+  /** B-1.3: edge tukar token (https), header apikey WAJIB dari anon. */
+  ULMS_SSO_TOKEN_URL?: string;
+  ULMS_SUPABASE_ANON_KEY?: string;
+  /** B-1.1: JWKS + issuer exact + kid pin (D-1). */
+  ULMS_SSO_JWKS_URL?: string;
+  SSO_ISSUER?: string;
+  ULMS_SSO_KID_PIN?: string;
+  ULMS_JWKS_TTL_MS?: string;
+  ULMS_CLOCK_SKEW_S?: string;
+  /** B-1.5: sesi app sliding 300–900 dtk; re-check mapping 5–15 mnt. */
+  ULMS_ACCESS_TTL_S?: string;
+  ULMS_RECHECK_TTL_S?: string;
+  /** B-1.5: edge sso-logout + redirect portal UX. */
+  ULMS_SSO_LOGOUT_EDGE_URL?: string;
+  ULMS_SSO_PORTAL_LOGOUT_BASE?: string;
+  ULMS_SSO_POST_LOGOUT_URI?: string;
   /** Redis SENTRAL (`~/staging/docker`), BUKAN service per-app. */
   ULMS_REDIS_URL?: string;
   /** Slot kontrak anti-replay; nilai tetap 60 dtk (adendum §3.4). */
